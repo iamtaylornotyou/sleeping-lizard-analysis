@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="dcterms.date" content="2026-12-17">
-<meta name="description" content="Ten weeks of surveys, from early October to mid December. Sleeping anoles are becoming harder to find at northern sites as nights cool, while southern sites hold steady.">
+<meta name="description" content="Twelve weeks of surveys, from late September to mid December. Sleeping anoles are becoming harder to find at northern sites as nights cool, while southern sites hold steady.">
 
 <title>Update 2 · Into the cold – sleeping-lizard-analysis</title>
 <style>
@@ -211,7 +211,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div>
   <div class="description">
-    Ten weeks of surveys, from early October to mid December. Sleeping anoles are becoming harder to find at northern sites as nights cool, while southern sites hold steady.
+    Twelve weeks of surveys, from late September to mid December. Sleeping anoles are becoming harder to find at northern sites as nights cool, while southern sites hold steady.
   </div>
 </div>
 
@@ -288,16 +288,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><span class="hero-sub">Surveys entered up to December 16, compared with the data of the previous update. Every number on this page is computed from the export of 17 December.</span></p>
 <div class="meta-cards">
 <div class="meta-card">
-<p><span class="label">Sites with data</span> <span class="value">24 of 35</span> <span class="sub">+3 since 12 November</span></p>
+<p><span class="label">Sites with data</span> <span class="value">25 of 36</span> <span class="sub">+3 since 12 November</span></p>
 </div>
 <div class="meta-card">
-<p><span class="label">Survey nights</span> <span class="value">166</span> <span class="sub">+81 since 12 November</span></p>
+<p><span class="label">Survey nights</span> <span class="value">179</span> <span class="sub">+86 since 12 November</span></p>
 </div>
 <div class="meta-card">
-<p><span class="label">Sleeping anoles</span> <span class="value">1,359</span> <span class="sub">+602 since 12 November</span></p>
+<p><span class="label">Sleeping anoles</span> <span class="value">1,605</span> <span class="sub">+662 since 12 November</span></p>
 </div>
 <div class="meta-card">
-<p><span class="label">Nights with anoles</span> <span class="value">67%</span> <span class="sub">72% on 12 November</span></p>
+<p><span class="label">Nights with anoles</span> <span class="value">68%</span> <span class="sub">75% on 12 November</span></p>
 </div>
 </div>
 </div>
@@ -306,9 +306,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="where-we-are" class="level2">
 <h2 class="anchored" data-anchor-id="where-we-are">Where we are</h2>
 <ul>
-<li>Since the last update, 21 sites added 81 survey nights and 602 anoles. We now have 166 nights from October 4 to December 16.</li>
+<li>Since the last update, 22 sites added 86 survey nights and 662 anoles. We now have 179 nights from September 21 to December 16.</li>
 <li>Welcome to the sites entering data for the first time: FL-UCF1, GA-VSU, TX-arlington!</li>
-<li>Of the 53 usable nights surveyed after November 10, 55% found at least one anole (72% up to the last update).</li>
+<li>Of the 58 usable nights surveyed after November 10, 53% found at least one anole (75% up to the last update).</li>
 </ul>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
@@ -348,8 +348,8 @@ Figure&nbsp;1: <strong>Survey nights by date and site latitude.</strong> Open ci
 <span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>lat_h <span class="ot">&lt;-</span> <span class="fu">pick</span>(perch_tbl, <span class="st">"^Height ~ latitude </span><span class="sc">\\</span><span class="st">+"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p><strong>Through the season.</strong> Comparing nights within each site, the odds of finding anoles change by a factor of 0.82 per week (95% CI 0.682–0.996) and counts by 0.95 per week (0.88–1.03): a clear decline in presence and no clear decline or increase in counts.</p>
-<p>This is the first sign of the seasonal shift the project was set up to detect, and it is not happening everywhere at once (<a href="#tbl-region" class="quarto-xref">Table&nbsp;1</a>). At northern sites (31°N and above), anoles were found on 37% of the nights surveyed since our last update, down from 61% before it. At southern sites the share stayed at 89% (91% before). The winter surveys will tell us whether southern anoles eventually follow, and at what temperature.</p>
+<p><strong>Through the season.</strong> Comparing nights within each site, the odds of finding anoles change by a factor of 0.79 per week (95% CI 0.66–0.94) and counts by 0.95 per week (0.88–1.01): a clear decline in presence and no clear decline or increase in counts.</p>
+<p>This is the first sign of the seasonal shift the project was set up to detect, and it is not happening everywhere at once (<a href="#tbl-region" class="quarto-xref">Table&nbsp;1</a>). At northern sites (31°N and above), anoles were found on 38% of the nights surveyed since our last update, down from 65% before it. At southern sites the share stayed at 89% (91% before). The winter surveys will tell us whether southern anoles eventually follow, and at what temperature.</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Draw presence and counts through the season</summary>
@@ -400,20 +400,20 @@ Table&nbsp;1: Survey nights before and after the previous update, at northern an
   <tr>
    <td style="text-align:left;"> North (≥ 31°N) </td>
    <td style="text-align:left;"> Up to Nov 10 </td>
-   <td style="text-align:right;"> 13 </td>
-   <td style="text-align:right;"> 64 </td>
-   <td style="text-align:right;"> 61% </td>
-   <td style="text-align:right;"> 6.5 </td>
-   <td style="text-align:right;"> 18.4 </td>
+   <td style="text-align:right;"> 14 </td>
+   <td style="text-align:right;"> 72 </td>
+   <td style="text-align:right;"> 65% </td>
+   <td style="text-align:right;"> 8.4 </td>
+   <td style="text-align:right;"> 18.2 </td>
   </tr>
   <tr>
    <td style="text-align:left;"> North (≥ 31°N) </td>
    <td style="text-align:left;"> After Nov 10 </td>
-   <td style="text-align:right;"> 12 </td>
-   <td style="text-align:right;"> 35 </td>
-   <td style="text-align:right;"> 37% </td>
-   <td style="text-align:right;"> 3.5 </td>
-   <td style="text-align:right;"> 14.7 </td>
+   <td style="text-align:right;"> 13 </td>
+   <td style="text-align:right;"> 40 </td>
+   <td style="text-align:right;"> 38% </td>
+   <td style="text-align:right;"> 4.5 </td>
+   <td style="text-align:right;"> 14.2 </td>
   </tr>
   <tr>
    <td style="text-align:left;"> South (&lt; 31°N) </td>
@@ -440,8 +440,8 @@ Table&nbsp;1: Survey nights before and after the previous update, at northern an
 </figure>
 </div>
 </div>
-<p><strong>Night temperature.</strong> At the same site and latitude, each extra °C changes counts by +19% (+14% to +24%) and the odds of finding anoles by a factor of 1.42 (1.12–1.80). With twice as many nights as in November, warm nights now show a clear rise in counts and a clear rise in presence, even when comparing nights at the same site and latitude.</p>
-<p>The cold nights are the most informative: of the 8 nights that ended below 10 °C, 4 still had at least one anole on the vegetation. The coldest night with an anole was at GA-berry (6.5 °C, November 18).</p>
+<p><strong>Night temperature.</strong> At the same site and latitude, each extra °C changes counts by +22% (+17% to +27%) and the odds of finding anoles by a factor of 1.50 (1.18–1.91). With twice as many nights as in November, warm nights now show a clear rise in counts and a clear rise in presence, even when comparing nights at the same site and latitude.</p>
+<p>The cold nights are the most informative: of the 10 nights that ended below 10 °C, 4 still had at least one anole on the vegetation. The coldest night with an anole was at GA-berry (6.5 °C, November 18).</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Draw presence and counts against night temperature</summary>
@@ -460,7 +460,7 @@ Figure&nbsp;3: <strong>Presence and counts against air temperature at the end of
 </div>
 </div>
 </div>
-<p><strong>Perch height.</strong> Anoles sleep 13 cm lower per degree further north (95% CI -26.1 to 0.5 cm, site-aware model). With more sites, including new data from the western range, this pattern is weaker than in November: once each site gets its own baseline, the confidence interval now includes no change. Perch height seems to differ more between sites (habitat, tree height) than along latitude.</p>
+<p><strong>Perch height.</strong> Anoles sleep 12 cm lower per degree further north (95% CI -25 to 1 cm, site-aware model). With more sites, including new data from the western range, this pattern is weaker than in November: once each site gets its own baseline, the confidence interval now includes no change. Perch height seems to differ more between sites (habitat, tree height) than along latitude.</p>
 </section>
 <section id="what-we-need-from-you" class="level2">
 <h2 class="anchored" data-anchor-id="what-we-need-from-you">What we need from you</h2>
@@ -1042,7 +1042,7 @@ Figure&nbsp;4: <strong>Sites and survey status.</strong> Point size is the numbe
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Update 2 · Into the cold"</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "Ten weeks of surveys, from early October to mid December. Sleeping anoles are becoming harder to find at northern sites as nights cool, while southern sites hold steady."</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "Twelve weeks of surveys, from late September to mid December. Sleeping anoles are becoming harder to find at northern sites as nights cool, while southern sites hold steady."</span></span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> 2026-12-17</span></span>
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="an">params:</span></span>
 <span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co">  snapshot: "2026-12-17"</span></span>

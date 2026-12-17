@@ -257,7 +257,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>no_temp <span class="ot">&lt;-</span> <span class="fu">filter</span>(temp_sites, with_temp <span class="sc">==</span> <span class="dv">0</span>)<span class="sc">$</span>site</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>Of 160 usable survey nights, 127 have an end-of-survey temperature. No end temperature was recorded at AL-birmingham, GA-todd, so these sites are not part of this analysis.</p>
+<p>Of 173 usable survey nights, 140 have an end-of-survey temperature. No end temperature was recorded at AL-birmingham, GA-todd, so these sites are not part of this analysis.</p>
 </section>
 <section id="temperature-and-latitude-go-together" class="level2">
 <h2 class="anchored" data-anchor-id="temperature-and-latitude-go-together">Temperature and latitude go together</h2>
@@ -316,29 +316,29 @@ Table&nbsp;1: Change per °C in the odds of finding anoles (odds ratio) and in t
 <tbody>
   <tr>
    <td style="text-align:left;"> Presence ~ temp (Nov model) </td>
-   <td style="text-align:right;"> 127 </td>
-   <td style="text-align:right;"> 1.15 (1.07 to 1.25) </td>
+   <td style="text-align:right;"> 140 </td>
+   <td style="text-align:right;"> 1.15 (1.07 to 1.24) </td>
    <td style="text-align:left;"> odds ratio per 1 °C </td>
    <td style="text-align:left;"> &amp;lt; 0.001 </td>
   </tr>
   <tr>
    <td style="text-align:left;"> Presence ~ temp + latitude + (1 ∣ site) </td>
-   <td style="text-align:right;"> 127 </td>
-   <td style="text-align:right;"> 1.42 (1.12 to 1.80) </td>
+   <td style="text-align:right;"> 140 </td>
+   <td style="text-align:right;"> 1.50 (1.18 to 1.91) </td>
    <td style="text-align:left;"> odds ratio per 1 °C </td>
-   <td style="text-align:left;"> = 0.004 </td>
+   <td style="text-align:left;"> = 0.001 </td>
   </tr>
   <tr>
    <td style="text-align:left;"> Count ~ temp, Poisson (Nov model) </td>
-   <td style="text-align:right;"> 127 </td>
-   <td style="text-align:right;"> 1.17 (1.15 to 1.19) </td>
+   <td style="text-align:right;"> 140 </td>
+   <td style="text-align:right;"> 1.14 (1.12 to 1.15) </td>
    <td style="text-align:left;"> rate ratio per 1 °C </td>
    <td style="text-align:left;"> &amp;lt; 0.001 </td>
   </tr>
   <tr>
    <td style="text-align:left;"> Count ~ temp + latitude + (1 ∣ site), neg. binomial </td>
-   <td style="text-align:right;"> 127 </td>
-   <td style="text-align:right;"> 1.19 (1.14 to 1.24) </td>
+   <td style="text-align:right;"> 140 </td>
+   <td style="text-align:right;"> 1.22 (1.17 to 1.27) </td>
    <td style="text-align:left;"> rate ratio per 1 °C </td>
    <td style="text-align:left;"> &amp;lt; 0.001 </td>
   </tr>
@@ -349,7 +349,7 @@ Table&nbsp;1: Change per °C in the odds of finding anoles (odds ratio) and in t
 </figure>
 </div>
 </div>
-<p><strong>What this means.</strong> Comparing nights at the same site and accounting for latitude, each extra °C changes the odds of finding anoles by a factor of 1.42 (95% CI 1.12 to 1.80) and the number counted by a factor of 1.19 (1.14 to 1.24), that is +19% anoles per °C. So warmer nights show a clear rise in counts and a clear rise in presence.</p>
+<p><strong>What this means.</strong> Comparing nights at the same site and accounting for latitude, each extra °C changes the odds of finding anoles by a factor of 1.50 (95% CI 1.18 to 1.91) and the number counted by a factor of 1.22 (1.17 to 1.27), that is +22% anoles per °C. So warmer nights show a clear rise in counts and a clear rise in presence.</p>
 </section>
 <section id="model-checks" class="level2">
 <h2 class="anchored" data-anchor-id="model-checks">Model checks</h2>
@@ -386,23 +386,23 @@ Table&nbsp;1: Change per °C in the odds of finding anoles (odds ratio) and in t
 <tbody>
   <tr>
    <td style="text-align:left;"> default </td>
-   <td style="text-align:right;"> 0.17468 </td>
+   <td style="text-align:right;"> 0.19562 </td>
   </tr>
   <tr>
    <td style="text-align:left;"> bobyqa </td>
-   <td style="text-align:right;"> 0.17468 </td>
+   <td style="text-align:right;"> 0.19562 </td>
   </tr>
   <tr>
    <td style="text-align:left;"> Nelder_Mead </td>
-   <td style="text-align:right;"> 0.17468 </td>
+   <td style="text-align:right;"> 0.19562 </td>
   </tr>
 </tbody>
 </table>
 </div>
 </div>
 <ul>
-<li><strong>Overdispersion.</strong> The Poisson count model (November) has a Pearson dispersion of 15.7; a well-fitting model is close to 1. Its confidence interval is far too narrow, which is why we use the negative binomial.</li>
-<li><strong>Convergence.</strong> The three optimizers give temperature slopes that differ by at most 4.5e-07, so the estimate does not depend on the optimizer.</li>
+<li><strong>Overdispersion.</strong> The Poisson count model (November) has a Pearson dispersion of 17.1; a well-fitting model is close to 1. Its confidence interval is far too narrow, which is why we use the negative binomial.</li>
+<li><strong>Convergence.</strong> The three optimizers give temperature slopes that differ by at most 1.2e-07, so the estimate does not depend on the optimizer.</li>
 </ul>
 
 

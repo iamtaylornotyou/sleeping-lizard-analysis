@@ -240,7 +240,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>The perch height of every sleeping anole is measured in centimetres from the ground. Here we compare heights among sites and ask whether anoles sleep lower further north or on colder nights. All 1,357 anoles with a recorded height are used, including GA-GSU; only the temperature analysis leaves GA-GSU out, because its lizards cannot be linked to a night (see <a href="./data-processing.html">Data processing</a>).</p>
+<p>The perch height of every sleeping anole is measured in centimetres from the ground. Here we compare heights among sites and ask whether anoles sleep lower further north or on colder nights. All 1,603 anoles with a recorded height are used, including GA-GSU; only the temperature analysis leaves GA-GSU out, because its lizards cannot be linked to a night (see <a href="./data-processing.html">Data processing</a>).</p>
 </div>
 </div>
 </div>
@@ -264,7 +264,7 @@ Figure&nbsp;1: <strong>Perch height of sleeping anoles at each site</strong>, si
 </div>
 </div>
 </div>
-<p>Across all anoles, the mean perch height is 207 cm. The perches used most often are:</p>
+<p>Across all anoles, the mean perch height is 204 cm. The perches used most often are:</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -295,13 +295,13 @@ Table&nbsp;1: Perch types as recorded on the datasheets (lower-cased), with the 
 <tbody>
   <tr>
    <td style="text-align:left;"> leaf </td>
-   <td style="text-align:right;"> 751 </td>
-   <td style="text-align:right;"> 242 </td>
+   <td style="text-align:right;"> 865 </td>
+   <td style="text-align:right;"> 237 </td>
   </tr>
   <tr>
    <td style="text-align:left;"> branch </td>
-   <td style="text-align:right;"> 468 </td>
-   <td style="text-align:right;"> 168 </td>
+   <td style="text-align:right;"> 600 </td>
+   <td style="text-align:right;"> 171 </td>
   </tr>
   <tr>
    <td style="text-align:left;"> trunk </td>
@@ -393,31 +393,31 @@ Table&nbsp;2: Change in perch height (cm) per degree of latitude and per °C of 
 <tbody>
   <tr>
    <td style="text-align:left;"> Height ~ latitude (Nov model) </td>
-   <td style="text-align:right;"> 1357 </td>
-   <td style="text-align:right;"> -17.95 (-19.74 to -16.16) </td>
+   <td style="text-align:right;"> 1603 </td>
+   <td style="text-align:right;"> -15.89 (-17.58 to -14.21) </td>
    <td style="text-align:left;"> change per 1 °N </td>
    <td style="text-align:left;"> &amp;lt; 0.001 </td>
   </tr>
   <tr>
    <td style="text-align:left;"> Height ~ latitude + (1 ∣ site) </td>
-   <td style="text-align:right;"> 1357 </td>
-   <td style="text-align:right;"> -12.83 (-26.14 to 0.49) </td>
+   <td style="text-align:right;"> 1603 </td>
+   <td style="text-align:right;"> -12.15 (-24.99 to 0.70) </td>
    <td style="text-align:left;"> change per 1 °N </td>
-   <td style="text-align:left;"> = 0.059 </td>
+   <td style="text-align:left;"> = 0.064 </td>
   </tr>
   <tr>
    <td style="text-align:left;"> Height ~ temp (Nov model) </td>
-   <td style="text-align:right;"> 958 </td>
-   <td style="text-align:right;"> 7.50 (5.41 to 9.59) </td>
+   <td style="text-align:right;"> 1204 </td>
+   <td style="text-align:right;"> 5.86 (4.11 to 7.61) </td>
    <td style="text-align:left;"> change per 1 °C </td>
    <td style="text-align:left;"> &amp;lt; 0.001 </td>
   </tr>
   <tr>
    <td style="text-align:left;"> Height ~ temp + (1 ∣ site) </td>
-   <td style="text-align:right;"> 958 </td>
-   <td style="text-align:right;"> -2.32 (-4.92 to 0.28) </td>
+   <td style="text-align:right;"> 1204 </td>
+   <td style="text-align:right;"> -3.15 (-5.25 to -1.06) </td>
    <td style="text-align:left;"> change per 1 °C </td>
-   <td style="text-align:left;"> = 0.080 </td>
+   <td style="text-align:left;"> = 0.003 </td>
   </tr>
 </tbody>
 </table>
@@ -426,10 +426,10 @@ Table&nbsp;2: Change in perch height (cm) per degree of latitude and per °C of 
 </figure>
 </div>
 </div>
-<p><strong>Why the site-aware models matter here.</strong> Anoles at the same site share a habitat: if a site’s trees are tall, all its anoles sleep high. The November models treated each of the 1,357 anoles as independent evidence, but for latitude there are really only 21 independent sites. Giving each site its own baseline makes the uncertainty honest:</p>
+<p><strong>Why the site-aware models matter here.</strong> Anoles at the same site share a habitat: if a site’s trees are tall, all its anoles sleep high. The November models treated each of the 1,603 anoles as independent evidence, but for latitude there are really only 22 independent sites. Giving each site its own baseline makes the uncertainty honest:</p>
 <ul>
-<li><strong>Latitude:</strong> perch height changes by -12.8 cm per degree north (95% CI -26.1 to 0.5), compared with -18.0 cm (-19.7 to -16.2) in the November model. The site-aware model shows no clear decrease or increase in height towards the north.</li>
-<li><strong>Night temperature:</strong> within sites, each °C changes perch height by -2.3 cm (-4.9 to 0.3), while the November model gave +7.5 cm. The sign flips: the November estimate mixed up differences between sites (warm southern sites with tall perches, such as FL-FAU) with the effect of a warmer night at the same site. We therefore do not interpret the November temperature result.</li>
+<li><strong>Latitude:</strong> perch height changes by -12.1 cm per degree north (95% CI -25.0 to 0.7), compared with -15.9 cm (-17.6 to -14.2) in the November model. The site-aware model shows no clear decrease or increase in height towards the north.</li>
+<li><strong>Night temperature:</strong> within sites, each °C changes perch height by -3.2 cm (-5.3 to -1.1), while the November model gave +5.9 cm. The sign flips: the November estimate mixed up differences between sites (warm southern sites with tall perches, such as FL-FAU) with the effect of a warmer night at the same site. We therefore do not interpret the November temperature result.</li>
 </ul>
 
 

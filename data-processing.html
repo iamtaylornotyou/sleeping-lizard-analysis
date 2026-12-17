@@ -275,7 +275,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p>The current data come from the export of <strong>December 17</strong>, with survey nights from October 4 to December 16.</p>
+<p>The current data come from the export of <strong>December 17</strong>, with survey nights from September 21 to December 16.</p>
 <p>Five rules guide the processing:</p>
 <ol type="1">
 <li><strong>The raw spreadsheets are never edited.</strong> Every correction is written in code, with the reason next to it, so it can be checked and undone.</li>
@@ -313,50 +313,50 @@ Table&nbsp;1: Processing log of the current snapshot: rows going into and out of
   <tr>
    <td style="text-align:left;"> 1. Read sheets </td>
    <td style="text-align:right;">  </td>
-   <td style="text-align:right;"> 1,488 </td>
-   <td style="text-align:left;"> 35 site spreadsheets read </td>
+   <td style="text-align:right;"> 1,737 </td>
+   <td style="text-align:left;"> 36 site spreadsheets read </td>
   </tr>
   <tr>
    <td style="text-align:left;"> 2a. Drop empty and template-example rows </td>
-   <td style="text-align:right;"> 1,488 </td>
-   <td style="text-align:right;"> 1,449 </td>
+   <td style="text-align:right;"> 1,737 </td>
+   <td style="text-align:right;"> 1,698 </td>
    <td style="text-align:left;"> 39 empty or example rows removed </td>
   </tr>
   <tr>
    <td style="text-align:left;"> 2b. Link lizards to survey nights </td>
-   <td style="text-align:right;"> 1,449 </td>
-   <td style="text-align:right;"> 1,449 </td>
-   <td style="text-align:left;"> 1323 survey blocks found </td>
+   <td style="text-align:right;"> 1,698 </td>
+   <td style="text-align:right;"> 1,698 </td>
+   <td style="text-align:left;"> 1572 survey blocks found </td>
   </tr>
   <tr>
    <td style="text-align:left;"> 3. Clean dates </td>
-   <td style="text-align:right;"> 1,449 </td>
-   <td style="text-align:right;"> 1,449 </td>
+   <td style="text-align:right;"> 1,698 </td>
+   <td style="text-align:right;"> 1,698 </td>
    <td style="text-align:left;"> 1 rows had a date corrected (3 typos in DATE_FIXES) </td>
   </tr>
   <tr>
    <td style="text-align:left;"> 4. Clean measurements </td>
-   <td style="text-align:right;"> 1,449 </td>
-   <td style="text-align:right;"> 1,449 </td>
-   <td style="text-align:left;"> 27 heights typed with "cm" and 8 in metres (converted); 2 heights above 10 m set aside; 0 heights and 0 end temperatures not readable as numbers (set to NA) </td>
+   <td style="text-align:right;"> 1,698 </td>
+   <td style="text-align:right;"> 1,698 </td>
+   <td style="text-align:left;"> 27 heights typed with "cm" and 8 in metres (converted); 2 heights above 10 m set aside; 3 heights and 0 end temperatures not readable as numbers (set to NA) </td>
   </tr>
   <tr>
    <td style="text-align:left;"> 5. Classify rows </td>
-   <td style="text-align:right;"> 1,449 </td>
-   <td style="text-align:right;"> 1,449 </td>
-   <td style="text-align:left;"> LIZARDS_YN = no: 34; LIZARDS_YN = yes: 806; blank, but observation recorded: 553; blank, nothing recorded (no-anole night): 56 </td>
+   <td style="text-align:right;"> 1,698 </td>
+   <td style="text-align:right;"> 1,698 </td>
+   <td style="text-align:left;"> LIZARDS_YN = no: 37; LIZARDS_YN = yes: 1052; blank, but observation recorded: 553; blank, nothing recorded (no-anole night): 56 </td>
   </tr>
   <tr>
    <td style="text-align:left;"> 6. Remove personal information </td>
-   <td style="text-align:right;"> 1,449 </td>
-   <td style="text-align:right;"> 1,449 </td>
+   <td style="text-align:right;"> 1,698 </td>
+   <td style="text-align:right;"> 1,698 </td>
    <td style="text-align:left;"> names, initials and free-text notes removed; 21 columns kept </td>
   </tr>
   <tr>
    <td style="text-align:left;"> 7. Summarise </td>
-   <td style="text-align:right;"> 1,449 </td>
-   <td style="text-align:right;"> 166 </td>
-   <td style="text-align:left;"> 166 survey nights at 24 sites; 1359 anoles </td>
+   <td style="text-align:right;"> 1,698 </td>
+   <td style="text-align:right;"> 179 </td>
+   <td style="text-align:left;"> 179 survey nights at 25 sites; 1605 anoles </td>
   </tr>
 </tbody>
 </table>
@@ -368,7 +368,7 @@ Table&nbsp;1: Processing log of the current snapshot: rows going into and out of
 </section>
 <section id="step-0-copy-the-survey-sheets-out-of-the-export" class="level2">
 <h2 class="anchored" data-anchor-id="step-0-copy-the-survey-sheets-out-of-the-export">Step 0 · Copy the survey sheets out of the export</h2>
-<p>The Drive export also holds datasheet scans, photos and logger files. For the survey analyses we only need each site’s survey spreadsheet. <code>scripts/stage-drive-export.R</code> copies those into <code>raw_data/&lt;export date&gt;/surveys/</code> (one file per site, named by its site code) and records the size and checksum of every file in a manifest. The manifest lets us prove later exactly which files a snapshot was built from. The two test folders of the Drive (GA-GGC and GA-GT) are skipped.</p>
+<p>The Drive export also holds datasheet scans, photos and logger files. For the survey analyses we only need each site’s survey spreadsheet. <code>scripts/stage-drive-export.R</code> copies those into <code>raw_data/&lt;export date&gt;/surveys/</code> (one file per site, named by its site code) and records the size and checksum of every file in a manifest. The manifest lets us prove later exactly which files a snapshot was built from. The test folder of the Drive (GA-GGC) is skipped.</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show scripts/stage-drive-export.R</summary>
@@ -393,8 +393,8 @@ Table&nbsp;1: Processing log of the current snapshot: rows going into and out of
 <span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>export_dir <span class="ot">&lt;-</span> args[<span class="dv">1</span>]</span>
 <span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>export_date <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(args[<span class="dv">2</span>])</span>
 <span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Folders in the Drive that are not survey sites</span></span>
-<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>TEST_FOLDERS <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"GA-GGC"</span>, <span class="st">"GA-GT"</span>)</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Folder in the Drive that is not a survey site</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>TEST_FOLDERS <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"GA-GGC"</span>)</span>
 <span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>sheets <span class="ot">&lt;-</span> <span class="fu">Sys.glob</span>(<span class="fu">file.path</span>(export_dir, <span class="st">"*"</span>, <span class="st">"sleeping_lizard_survey_data.xlsx"</span>))</span>
 <span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>sites <span class="ot">&lt;-</span> <span class="fu">basename</span>(<span class="fu">dirname</span>(sheets))</span>
@@ -496,7 +496,7 @@ Table&nbsp;1: Processing log of the current snapshot: rows going into and out of
 <span id="cb4-68"><a href="#cb4-68" aria-hidden="true" tabindex="-1"></a>is_filled <span class="ot">&lt;-</span> <span class="cf">function</span>(col) <span class="sc">!</span><span class="fu">is.na</span>(purrr<span class="sc">::</span><span class="fu">map_chr</span>(col, cell_to_text))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="step-log">
-<p><strong>In the current data:</strong> 35 site spreadsheets read, giving 1,488 rows.</p>
+<p><strong>In the current data:</strong> 36 site spreadsheets read, giving 1,737 rows.</p>
 </div>
 </section>
 <section id="step-2-remove-empty-and-example-rows-then-link-lizards-to-their-survey-night" class="level2">
@@ -569,7 +569,7 @@ Table&nbsp;1: Processing log of the current snapshot: rows going into and out of
 <span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="step-log">
-<p><strong>In the current data:</strong> 39 empty or example rows removed (1,488 → 1,449 rows); 1323 survey blocks found.</p>
+<p><strong>In the current data:</strong> 39 empty or example rows removed (1,737 → 1,698 rows); 1572 survey blocks found.</p>
 </div>
 </section>
 <section id="step-3-read-the-dates-and-fix-known-typos" class="level2">
@@ -819,7 +819,7 @@ Table&nbsp;3: Perch heights above 10 m, set aside until the site checks its data
 </div>
 </div>
 <div class="step-log">
-<p><strong>In the current data:</strong> 27 heights typed with “cm” and 8 in metres (converted); 2 heights above 10 m set aside; 0 heights and 0 end temperatures not readable as numbers (set to NA).</p>
+<p><strong>In the current data:</strong> 27 heights typed with “cm” and 8 in metres (converted); 2 heights above 10 m set aside; 3 heights and 0 end temperatures not readable as numbers (set to NA).</p>
 </div>
 </section>
 <section id="step-5-decide-which-rows-are-sleeping-anoles" class="level2">
@@ -899,7 +899,7 @@ Table&nbsp;4: How each datasheet row was classified, by rule.
   <tr>
    <td style="text-align:left;"> LIZARDS_YN = yes </td>
    <td style="text-align:left;"> anole </td>
-   <td style="text-align:right;"> 806 </td>
+   <td style="text-align:right;"> 1052 </td>
   </tr>
   <tr>
    <td style="text-align:left;"> blank, but observation recorded </td>
@@ -914,7 +914,7 @@ Table&nbsp;4: How each datasheet row was classified, by rule.
   <tr>
    <td style="text-align:left;"> LIZARDS_YN = no </td>
    <td style="text-align:left;"> not an anole </td>
-   <td style="text-align:right;"> 34 </td>
+   <td style="text-align:right;"> 37 </td>
   </tr>
 </tbody>
 </table>
@@ -1182,7 +1182,7 @@ Table&nbsp;5: Columns of <code>survey_rows.rds</code>, the de-identified row-lev
 <span id="cb14-90"><a href="#cb14-90" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="step-log">
-<p><strong>In the current data:</strong> 166 survey nights at 24 sites; 1359 anoles.</p>
+<p><strong>In the current data:</strong> 179 survey nights at 25 sites; 1605 anoles.</p>
 </div>
 </section>
 <section id="running-all-steps" class="level2">
@@ -1300,27 +1300,33 @@ Table&nbsp;5: Columns of <code>survey_rows.rds</code>, the de-identified row-lev
 </section>
 <section id="checking-the-pipeline" class="level2">
 <h2 class="anchored" data-anchor-id="checking-the-pipeline">Checking the pipeline</h2>
-<p>The 12 November update was computed with an earlier set of scripts (written in Python). Before using this pipeline, we ran it on the same export (11 November) and checked that it gives the same result. It matches on every survey night, on the classification and perch height of every one of the 789 datasheet rows, and on all the headline numbers:</p>
+<p>The 12 November update was computed with an earlier set of scripts (written in Python). Before using this pipeline, we ran it on the same export (11 November) and checked that it gives the same result. It matches on every survey night, on the classification and perch height of every one of the 789 datasheet rows, and on all the headline numbers (GA-GT, added to this snapshot later, is left out of the comparison):</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>nov <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/snapshots/2026-11-11/stats.rds"</span>)</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tribble</span>(</span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>Measure, <span class="sc">~</span><span class="st">`</span><span class="at">12 Nov update</span><span class="st">`</span>, <span class="sc">~</span><span class="st">`</span><span class="at">This pipeline</span><span class="st">`</span>,</span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Registered sites"</span>, <span class="st">"35"</span>, <span class="fu">as.character</span>(nov<span class="sc">$</span>n_sites_registered),</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Sites with data"</span>, <span class="st">"21"</span>, <span class="fu">as.character</span>(nov<span class="sc">$</span>n_sites_data),</span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Survey nights"</span>, <span class="st">"85"</span>, <span class="fu">as.character</span>(nov<span class="sc">$</span>n_nights),</span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Anoles"</span>, <span class="st">"757"</span>, <span class="fu">as.character</span>(nov<span class="sc">$</span>n_anoles),</span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Nights with ≥ 1 anole"</span>, <span class="st">"73% (72.5%)"</span>, <span class="fu">sprintf</span>(<span class="st">"%.1f%%"</span>, nov<span class="sc">$</span>pct_nights_present),</span>
-<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Season covered"</span>, <span class="st">"Oct 4 – Nov 10"</span>, <span class="fu">paste</span>(<span class="fu">format</span>(nov<span class="sc">$</span>first_night, <span class="st">"%b %-d"</span>), <span class="st">"–"</span>, <span class="fu">format</span>(nov<span class="sc">$</span>last_night, <span class="st">"%b %-d"</span>))</span>
-<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrr"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">bootstrap_options =</span> <span class="fu">c</span>(<span class="st">"hover"</span>, <span class="st">"condensed"</span>), <span class="at">full_width =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># GA-GT (Georgia Tech) was first treated as a test folder and left out of the</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 12 November update; it was added to the 11 November snapshot afterwards (see</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co"># that update), so the check leaves it out to compare like with like</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/processing/07-summarise.R"</span>) <span class="co"># compute_stats()</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>snap <span class="ot">&lt;-</span> <span class="st">"data/snapshots/2026-11-11"</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>no_gt <span class="ot">&lt;-</span> \(f) <span class="fu">filter</span>(<span class="fu">readRDS</span>(<span class="fu">file.path</span>(snap, f)), site <span class="sc">!=</span> <span class="st">"GA-GT"</span>)</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>nov <span class="ot">&lt;-</span> <span class="fu">compute_stats</span>(<span class="fu">no_gt</span>(<span class="st">"survey_rows.rds"</span>), <span class="fu">no_gt</span>(<span class="st">"survey_nights.rds"</span>), <span class="fu">no_gt</span>(<span class="st">"site_summary.rds"</span>), <span class="fu">as.Date</span>(<span class="st">"2026-11-11"</span>))</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="fu">tribble</span>(</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>Measure, <span class="sc">~</span><span class="st">`</span><span class="at">12 Nov update</span><span class="st">`</span>, <span class="sc">~</span><span class="st">`</span><span class="at">This pipeline</span><span class="st">`</span>,</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Registered sites"</span>, <span class="st">"35"</span>, <span class="fu">as.character</span>(nov<span class="sc">$</span>n_sites_registered),</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Sites with data"</span>, <span class="st">"21"</span>, <span class="fu">as.character</span>(nov<span class="sc">$</span>n_sites_data),</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Survey nights"</span>, <span class="st">"85"</span>, <span class="fu">as.character</span>(nov<span class="sc">$</span>n_nights),</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Anoles"</span>, <span class="st">"757"</span>, <span class="fu">as.character</span>(nov<span class="sc">$</span>n_anoles),</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Nights with ≥ 1 anole"</span>, <span class="st">"73% (72.5%)"</span>, <span class="fu">sprintf</span>(<span class="st">"%.1f%%"</span>, nov<span class="sc">$</span>pct_nights_present),</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Season covered"</span>, <span class="st">"Oct 4 – Nov 10"</span>, <span class="fu">paste</span>(<span class="fu">format</span>(nov<span class="sc">$</span>first_night, <span class="st">"%b %-d"</span>), <span class="st">"–"</span>, <span class="fu">format</span>(nov<span class="sc">$</span>last_night, <span class="st">"%b %-d"</span>))</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrr"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">bootstrap_options =</span> <span class="fu">c</span>(<span class="st">"hover"</span>, <span class="st">"condensed"</span>), <span class="at">full_width =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div id="tbl-check" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-check-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;6: Numbers in the 12 November update compared with this pipeline run on the same export.
+Table&nbsp;6: Numbers in the 12 November update compared with this pipeline run on the same export (without GA-GT, which was added to that snapshot later).
 </figcaption>
 <div aria-describedby="tbl-check-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -1960,7 +1966,7 @@ Table&nbsp;6: Numbers in the 12 November update compared with this pipeline run 
 <span id="cb17-57"><a href="#cb17-57" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-58"><a href="#cb17-58" aria-hidden="true" tabindex="-1"></a><span class="fu">## Step 0 · Copy the survey sheets out of the export</span></span>
 <span id="cb17-59"><a href="#cb17-59" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-60"><a href="#cb17-60" aria-hidden="true" tabindex="-1"></a>The Drive export also holds datasheet scans, photos and logger files. For the survey analyses we only need each site's survey spreadsheet. <span class="in">`scripts/stage-drive-export.R`</span> copies those into <span class="in">`raw_data/&lt;export date&gt;/surveys/`</span> (one file per site, named by its site code) and records the size and checksum of every file in a manifest. The manifest lets us prove later exactly which files a snapshot was built from. The two test folders of the Drive (GA-GGC and GA-GT) are skipped.</span>
+<span id="cb17-60"><a href="#cb17-60" aria-hidden="true" tabindex="-1"></a>The Drive export also holds datasheet scans, photos and logger files. For the survey analyses we only need each site's survey spreadsheet. <span class="in">`scripts/stage-drive-export.R`</span> copies those into <span class="in">`raw_data/&lt;export date&gt;/surveys/`</span> (one file per site, named by its site code) and records the size and checksum of every file in a manifest. The manifest lets us prove later exactly which files a snapshot was built from. The test folder of the Drive (GA-GGC) is skipped.</span>
 <span id="cb17-61"><a href="#cb17-61" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-64"><a href="#cb17-64" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
 <span id="cb17-65"><a href="#cb17-65" aria-hidden="true" tabindex="-1"></a><span class="co">#| file: scripts/stage-drive-export.R</span></span>
@@ -2156,26 +2162,32 @@ Table&nbsp;6: Numbers in the 12 November update compared with this pipeline run 
 <span id="cb17-279"><a href="#cb17-279" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-280"><a href="#cb17-280" aria-hidden="true" tabindex="-1"></a><span class="fu">## Checking the pipeline</span></span>
 <span id="cb17-281"><a href="#cb17-281" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-282"><a href="#cb17-282" aria-hidden="true" tabindex="-1"></a>The 12 November update was computed with an earlier set of scripts (written in Python). Before using this pipeline, we ran it on the same export (11 November) and checked that it gives the same result. It matches on every survey night, on the classification and perch height of every one of the 789 datasheet rows, and on all the headline numbers:</span>
+<span id="cb17-282"><a href="#cb17-282" aria-hidden="true" tabindex="-1"></a>The 12 November update was computed with an earlier set of scripts (written in Python). Before using this pipeline, we ran it on the same export (11 November) and checked that it gives the same result. It matches on every survey night, on the classification and perch height of every one of the 789 datasheet rows, and on all the headline numbers (GA-GT, added to this snapshot later, is left out of the comparison):</span>
 <span id="cb17-283"><a href="#cb17-283" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-286"><a href="#cb17-286" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
 <span id="cb17-287"><a href="#cb17-287" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-check</span></span>
-<span id="cb17-288"><a href="#cb17-288" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Numbers in the 12 November update compared with this pipeline run on the same export."</span></span>
-<span id="cb17-289"><a href="#cb17-289" aria-hidden="true" tabindex="-1"></a>nov <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/snapshots/2026-11-11/stats.rds"</span>)</span>
-<span id="cb17-290"><a href="#cb17-290" aria-hidden="true" tabindex="-1"></a><span class="fu">tribble</span>(</span>
-<span id="cb17-291"><a href="#cb17-291" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>Measure, <span class="sc">~</span><span class="st">`</span><span class="at">12 Nov update</span><span class="st">`</span>, <span class="sc">~</span><span class="st">`</span><span class="at">This pipeline</span><span class="st">`</span>,</span>
-<span id="cb17-292"><a href="#cb17-292" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Registered sites"</span>, <span class="st">"35"</span>, <span class="fu">as.character</span>(nov<span class="sc">$</span>n_sites_registered),</span>
-<span id="cb17-293"><a href="#cb17-293" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Sites with data"</span>, <span class="st">"21"</span>, <span class="fu">as.character</span>(nov<span class="sc">$</span>n_sites_data),</span>
-<span id="cb17-294"><a href="#cb17-294" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Survey nights"</span>, <span class="st">"85"</span>, <span class="fu">as.character</span>(nov<span class="sc">$</span>n_nights),</span>
-<span id="cb17-295"><a href="#cb17-295" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Anoles"</span>, <span class="st">"757"</span>, <span class="fu">as.character</span>(nov<span class="sc">$</span>n_anoles),</span>
-<span id="cb17-296"><a href="#cb17-296" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Nights with ≥ 1 anole"</span>, <span class="st">"73% (72.5%)"</span>, <span class="fu">sprintf</span>(<span class="st">"%.1f%%"</span>, nov<span class="sc">$</span>pct_nights_present),</span>
-<span id="cb17-297"><a href="#cb17-297" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Season covered"</span>, <span class="st">"Oct 4 – Nov 10"</span>, <span class="fu">paste</span>(<span class="fu">format</span>(nov<span class="sc">$</span>first_night, <span class="st">"%b %-d"</span>), <span class="st">"–"</span>, <span class="fu">format</span>(nov<span class="sc">$</span>last_night, <span class="st">"%b %-d"</span>))</span>
-<span id="cb17-298"><a href="#cb17-298" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb17-299"><a href="#cb17-299" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrr"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-300"><a href="#cb17-300" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">bootstrap_options =</span> <span class="fu">c</span>(<span class="st">"hover"</span>, <span class="st">"condensed"</span>), <span class="at">full_width =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb17-301"><a href="#cb17-301" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb17-302"><a href="#cb17-302" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-303"><a href="#cb17-303" aria-hidden="true" tabindex="-1"></a>One difference in method: the earlier scripts corrected dates by searching and replacing the typo anywhere in the data. Here each correction is tied to its site and to the exact text typed (<span class="in">`DATE_FIXES`</span> above), so a new typo can never be "fixed" by accident.</span>
+<span id="cb17-288"><a href="#cb17-288" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Numbers in the 12 November update compared with this pipeline run on the same export (without GA-GT, which was added to that snapshot later)."</span></span>
+<span id="cb17-289"><a href="#cb17-289" aria-hidden="true" tabindex="-1"></a><span class="co"># GA-GT (Georgia Tech) was first treated as a test folder and left out of the</span></span>
+<span id="cb17-290"><a href="#cb17-290" aria-hidden="true" tabindex="-1"></a><span class="co"># 12 November update; it was added to the 11 November snapshot afterwards (see</span></span>
+<span id="cb17-291"><a href="#cb17-291" aria-hidden="true" tabindex="-1"></a><span class="co"># that update), so the check leaves it out to compare like with like</span></span>
+<span id="cb17-292"><a href="#cb17-292" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/processing/07-summarise.R"</span>) <span class="co"># compute_stats()</span></span>
+<span id="cb17-293"><a href="#cb17-293" aria-hidden="true" tabindex="-1"></a>snap <span class="ot">&lt;-</span> <span class="st">"data/snapshots/2026-11-11"</span></span>
+<span id="cb17-294"><a href="#cb17-294" aria-hidden="true" tabindex="-1"></a>no_gt <span class="ot">&lt;-</span> \(f) <span class="fu">filter</span>(<span class="fu">readRDS</span>(<span class="fu">file.path</span>(snap, f)), site <span class="sc">!=</span> <span class="st">"GA-GT"</span>)</span>
+<span id="cb17-295"><a href="#cb17-295" aria-hidden="true" tabindex="-1"></a>nov <span class="ot">&lt;-</span> <span class="fu">compute_stats</span>(<span class="fu">no_gt</span>(<span class="st">"survey_rows.rds"</span>), <span class="fu">no_gt</span>(<span class="st">"survey_nights.rds"</span>), <span class="fu">no_gt</span>(<span class="st">"site_summary.rds"</span>), <span class="fu">as.Date</span>(<span class="st">"2026-11-11"</span>))</span>
+<span id="cb17-296"><a href="#cb17-296" aria-hidden="true" tabindex="-1"></a><span class="fu">tribble</span>(</span>
+<span id="cb17-297"><a href="#cb17-297" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>Measure, <span class="sc">~</span><span class="st">`</span><span class="at">12 Nov update</span><span class="st">`</span>, <span class="sc">~</span><span class="st">`</span><span class="at">This pipeline</span><span class="st">`</span>,</span>
+<span id="cb17-298"><a href="#cb17-298" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Registered sites"</span>, <span class="st">"35"</span>, <span class="fu">as.character</span>(nov<span class="sc">$</span>n_sites_registered),</span>
+<span id="cb17-299"><a href="#cb17-299" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Sites with data"</span>, <span class="st">"21"</span>, <span class="fu">as.character</span>(nov<span class="sc">$</span>n_sites_data),</span>
+<span id="cb17-300"><a href="#cb17-300" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Survey nights"</span>, <span class="st">"85"</span>, <span class="fu">as.character</span>(nov<span class="sc">$</span>n_nights),</span>
+<span id="cb17-301"><a href="#cb17-301" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Anoles"</span>, <span class="st">"757"</span>, <span class="fu">as.character</span>(nov<span class="sc">$</span>n_anoles),</span>
+<span id="cb17-302"><a href="#cb17-302" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Nights with ≥ 1 anole"</span>, <span class="st">"73% (72.5%)"</span>, <span class="fu">sprintf</span>(<span class="st">"%.1f%%"</span>, nov<span class="sc">$</span>pct_nights_present),</span>
+<span id="cb17-303"><a href="#cb17-303" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Season covered"</span>, <span class="st">"Oct 4 – Nov 10"</span>, <span class="fu">paste</span>(<span class="fu">format</span>(nov<span class="sc">$</span>first_night, <span class="st">"%b %-d"</span>), <span class="st">"–"</span>, <span class="fu">format</span>(nov<span class="sc">$</span>last_night, <span class="st">"%b %-d"</span>))</span>
+<span id="cb17-304"><a href="#cb17-304" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb17-305"><a href="#cb17-305" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrr"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-306"><a href="#cb17-306" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">bootstrap_options =</span> <span class="fu">c</span>(<span class="st">"hover"</span>, <span class="st">"condensed"</span>), <span class="at">full_width =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb17-307"><a href="#cb17-307" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb17-308"><a href="#cb17-308" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-309"><a href="#cb17-309" aria-hidden="true" tabindex="-1"></a>One difference in method: the earlier scripts corrected dates by searching and replacing the typo anywhere in the data. Here each correction is tied to its site and to the exact text typed (<span class="in">`DATE_FIXES`</span> above), so a new typo can never be "fixed" by accident.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

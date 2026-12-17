@@ -241,7 +241,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>The central question of the project is <em>when</em> green anoles stop sleeping exposed on vegetation as temperatures drop. Here we look at the simplest version of it: do presence (finding at least one anole on a night) and counts (how many) decline over the season? The analyses use 160 survey nights at 23 sites; GA-GSU is excluded because its lizards cannot be linked to individual nights (see <a href="./data-processing.html">Data processing</a>).</p>
+<p>The central question of the project is <em>when</em> green anoles stop sleeping exposed on vegetation as temperatures drop. Here we look at the simplest version of it: do presence (finding at least one anole on a night) and counts (how many) decline over the season? The analyses use 173 survey nights at 24 sites; GA-GSU is excluded because its lizards cannot be linked to individual nights (see <a href="./data-processing.html">Data processing</a>).</p>
 </div>
 </div>
 </div>
@@ -305,7 +305,7 @@ Figure&nbsp;2: <strong>Anoles counted per survey night at each site</strong>, or
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>disp <span class="ot">&lt;-</span> <span class="fu">dispersion</span>(season<span class="sc">$</span>count_poisson)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>The Poisson count model has a Pearson dispersion of 18.5 (a well-fitting model is close to 1), so its p-value is far too optimistic. The negative binomial model corrects this.</p>
+<p>The Poisson count model has a Pearson dispersion of 19.7 (a well-fitting model is close to 1), so its p-value is far too optimistic. The negative binomial model corrects this.</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -331,31 +331,31 @@ Table&nbsp;1: Change per week in the odds of finding anoles (odds ratio) and in 
 <tbody>
   <tr>
    <td style="text-align:left;"> Presence ~ day (Nov model) </td>
-   <td style="text-align:right;"> 160 </td>
-   <td style="text-align:right;"> 0.89 (0.78 to 1.00) </td>
+   <td style="text-align:right;"> 173 </td>
+   <td style="text-align:right;"> 0.86 (0.77 to 0.97) </td>
    <td style="text-align:left;"> odds ratio per 7 week </td>
-   <td style="text-align:left;"> = 0.056 </td>
+   <td style="text-align:left;"> = 0.016 </td>
   </tr>
   <tr>
    <td style="text-align:left;"> Presence ~ week + (1 ∣ site) </td>
-   <td style="text-align:right;"> 160 </td>
-   <td style="text-align:right;"> 0.82 (0.68 to 1.00) </td>
+   <td style="text-align:right;"> 173 </td>
+   <td style="text-align:right;"> 0.79 (0.66 to 0.94) </td>
    <td style="text-align:left;"> odds ratio per 1 week </td>
-   <td style="text-align:left;"> = 0.045 </td>
+   <td style="text-align:left;"> = 0.009 </td>
   </tr>
   <tr>
    <td style="text-align:left;"> Count ~ day, Poisson (Nov model) </td>
-   <td style="text-align:right;"> 160 </td>
-   <td style="text-align:right;"> 0.97 (0.95 to 0.99) </td>
+   <td style="text-align:right;"> 173 </td>
+   <td style="text-align:right;"> 0.94 (0.93 to 0.96) </td>
    <td style="text-align:left;"> rate ratio per 7 week </td>
-   <td style="text-align:left;"> = 0.006 </td>
+   <td style="text-align:left;"> &amp;lt; 0.001 </td>
   </tr>
   <tr>
    <td style="text-align:left;"> Count ~ week + (1 ∣ site), neg. binomial </td>
-   <td style="text-align:right;"> 160 </td>
-   <td style="text-align:right;"> 0.95 (0.88 to 1.03) </td>
+   <td style="text-align:right;"> 173 </td>
+   <td style="text-align:right;"> 0.95 (0.88 to 1.01) </td>
    <td style="text-align:left;"> rate ratio per 1 week </td>
-   <td style="text-align:left;"> = 0.226 </td>
+   <td style="text-align:left;"> = 0.099 </td>
   </tr>
 </tbody>
 </table>
@@ -364,7 +364,7 @@ Table&nbsp;1: Change per week in the odds of finding anoles (odds ratio) and in 
 </figure>
 </div>
 </div>
-<p><strong>What this means.</strong> Within sites, the odds of finding anoles change by a factor of 0.82 per week (95% CI 0.682 to 0.996, p = 0.045), and counts by a factor of 0.95 per week (0.88 to 1.03, p = 0.226). Up to December 16, presence shows a clear decline and counts show no clear decline or increase through the season. The transition we are looking for should happen as nights get cold, so the late-autumn and winter surveys are the most informative.</p>
+<p><strong>What this means.</strong> Within sites, the odds of finding anoles change by a factor of 0.79 per week (95% CI 0.66 to 0.94, p = 0.009), and counts by a factor of 0.95 per week (0.88 to 1.01, p = 0.099). Up to December 16, presence shows a clear decline and counts show no clear decline or increase through the season. The transition we are looking for should happen as nights get cold, so the late-autumn and winter surveys are the most informative.</p>
 
 
 <!-- -->
