@@ -1,0 +1,93 @@
+# =============================================================================
+# _quarto.yml: project-wide settings for the website
+# Every .qmd inherits these options; a page can override them in its own
+# front matter. Built from the paper_quarto_website_template
+# (https://ggcostoya.github.io/paper_quarto_website_template/).
+# =============================================================================
+
+project:
+  type: website
+  title: "sleeping-lizard-analysis"
+  # run every page's code from the project root, so pages in updates/ find R/ and data/
+  execute-dir: project
+  render:
+    - "*.qmd"
+    - "updates/*.qmd"
+  # files the pages link to but do not render (the PDF figure packs)
+  resources:
+    - "updates/*/figures/*.pdf"
+
+execute:
+  # Re-run a page's code only when its .qmd changes. Results are stored in
+  # _freeze/, which IS committed, so GitHub Actions builds the site without R.
+  # After re-processing data, re-render the affected pages explicitly
+  # (quarto render page.qmd), see README.
+  freeze: auto
+  warning: false
+  message: false
+
+website:
+  site-url: "https://iamtaylornotyou.github.io/sleeping-lizard-analysis/"
+  favicon: images/favicon.svg
+  announcement:
+    dismissable: false
+    position: above-navbar
+    content: "**Sleepy Lizard Project** · Range-wide analysis"
+  page-footer:
+    left: "Sleepy Lizard Project · range-wide analysis · [sleepylizardproject@gmail.com](mailto:sleepylizardproject@gmail.com)"
+    right: "Built with [Quarto](https://quarto.org) · [Project website](https://iamtaylornotyou.github.io/Sleeping-Lizard-Project/)"
+  navbar:
+    title: false
+    left:
+      - href: index.qmd
+        text: Start Here
+      - href: data-processing.qmd
+        text: Data Processing
+      - href: survey-effort.qmd
+        text: Survey Effort
+      - href: seasonal-patterns.qmd
+        text: Through the Season
+      - href: temperature.qmd
+        text: Temperature
+      - href: perch-height.qmd
+        text: Perch Height
+      - href: updates.qmd
+        text: Updates
+    right:
+      - text: "Project site"
+        href: https://iamtaylornotyou.github.io/Sleeping-Lizard-Project/
+        icon: box-arrow-up-right
+      - icon: github
+        href: https://github.com/iamtaylornotyou/sleeping-lizard-analysis
+        aria-label: GitHub
+
+format:
+  html:
+    # Three styling layers: Bootswatch theme -> theme.scss variables -> styles.css rules
+    theme:
+      - cosmo
+      - theme.scss
+    css: styles.css
+    toc: true
+    lightbox: true
+    smooth-scroll: true
+    fig-cap-location: bottom
+    code-fold: true
+    code-tools: true
+    code-summary: "Show code"
+
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 350
+    # 6 in = 70% of the text column, 8.5 in = 100%, so text is the same size
+    # in every figure. Override per chunk with #| fig-width / #| out-width.
+    fig.width: 6
+    fig.height: 4
+    fig.align: center
+    out.width: "70%"
+    # draw the DM Sans font with showtext at the resolution above
+    fig.showtext: true
+    # fill any space around a fixed-aspect figure (maps) with the page colour
+    dev.args:
+      bg: "#faf8f4"

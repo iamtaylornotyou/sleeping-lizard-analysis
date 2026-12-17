@@ -1,0 +1,195 @@
+---
+# TEMPLATE for a new collaborator update. Files starting with "_" are not
+# rendered. To make an update (see README, "Making a new update"):
+#   1. copy this file to updates/<update date>.qmd
+#   2. fill in title, description, date and the three params below
+#   3. write the parts marked EDIT (interpretation in your own words)
+title: "Update N · EDIT"
+description: "EDIT: one or two sentences for the Updates listing."
+date: 2026-01-01
+params:
+  snapshot: "2026-01-01"  # data/snapshots/<date> this update reads
+  previous: "2026-11-11"  # snapshot of the previous update, for "since last time"
+  previous_label: "12 November"
+toc: true
+---
+
+```{r r-setup}
+#| code-summary: "R setup"
+source("R/setup.R")
+d <- load_snapshot(file.path("data/snapshots", params$snapshot))
+p <- load_snapshot(file.path("data/snapshots", params$previous))
+s <- d$stats
+ps <- p$stats
+nights <- analysis_nights(d)
+anoles <- analysis_anoles(d)
+update_date <- as.Date(rmarkdown::metadata$date)
+pack_dir <- file.path("updates", format(update_date), "figures")
+delta <- \(now, before) sprintf("%+d since %s", now - before, params$previous_label)
+```
+
+```{r compare}
+#| code-summary: "Compare this snapshot with the previous one"
+sites_cmp <- d$sites |>
+  select(site, state, lat, nights, anoles, last_night, status) |>
+  left_join(p$sites |> select(site, nights_before = nights, anoles_before = anoles), by = "site") |>
+  mutate(new_nights = nights - nights_before, new_anoles = anoles - anoles_before)
+
+new_sites <- filter(sites_cmp, nights_before == 0, nights > 0)$site
+active <- filter(sites_cmp, new_nights > 0)
+no_data <- filter(sites_cmp, nights == 0)$site
+# sites with data whose last survey is more than three weeks before the export
+quiet <- filter(sites_cmp, nights > 0, last_night < s$snapshot_date - 21)$site
+west <- filter(sites_cmp, state %in% c("TX", "AR"))
+new_period <- filter(nights, date > ps$last_night)
+# sites with survey nights but no end-of-survey temperature on any of them
+no_temp <- d$nights |> group_by(site) |> summarise(t = sum(!is.na(end_temp))) |> filter(t == 0) |> pull(site)
+heights_aside <- filter(d$rows, !is.na(height_set_aside))
+
+# presence and counts before / after the previous update, north and south
+NORTH_SOUTH_LAT <- 31
+by_region <- nights |>
+  mutate(
+    Region = ifelse(lat >= NORTH_SOUTH_LAT, paste0("North (≥ ", NORTH_SOUTH_LAT, "°N)"), paste0("South (< ", NORTH_SOUTH_LAT, "°N)")),
+    Period = ifelse(date > ps$last_night, paste("After", format(ps$last_night, "%b %-d")), paste("Up to", format(ps$last_night, "%b %-d")))
+  ) |>
+  group_by(Region, Period) |>
+  summarise(Sites = n_distinct(site), Nights = n(), pct = 100 * mean(present),
+            `Anoles per night` = mean(anoles), `End temp (°C)` = mean(end_temp, na.rm = TRUE), .groups = "drop") |>
+  arrange(Region, desc(grepl("Up to", Period)))
+region_pct <- \(north, after) by_region$pct[grepl(if (north) "North" else "South", by_region$Region) & grepl(if (after) "After" else "Up to", by_region$Period)]
+```
+
+::: {.hero}
+[Update · `{r} format(update_date, "%-d %B %Y")`]{.hero-badge}
+
+[EDIT: a short headline with *one italic phrase*]{.hero-title}
+
+[Surveys entered up to `{r} fmt_date(s$last_night)`, compared with the data of the previous update. Every number on this page is computed from the export of `{r} format(s$snapshot_date, "%-d %B")`.]{.hero-sub}
+
+::: {.meta-cards}
+::: {.meta-card}
+[Sites with data]{.label} [`{r} s$n_sites_data` of `{r} s$n_sites_registered`]{.value} [`{r} delta(s$n_sites_data, ps$n_sites_data)`]{.sub}
+:::
+::: {.meta-card}
+[Survey nights]{.label} [`{r} s$n_nights`]{.value} [`{r} delta(s$n_nights, ps$n_nights)`]{.sub}
+:::
+::: {.meta-card}
+[Sleeping anoles]{.label} [`{r} fmt_n(s$n_anoles)`]{.value} [`{r} delta(s$n_anoles, ps$n_anoles)`]{.sub}
+:::
+::: {.meta-card}
+[Nights with anoles]{.label} [`{r} round(s$pct_nights_present)`%]{.value} [`{r} round(ps$pct_nights_present)`% on `{r} params$previous_label`]{.sub}
+:::
+:::
+:::
+
+Dear Sleepy Lizard Project collaborators,
+
+EDIT: opening paragraph.
+
+## Where we are
+
+- Since the last update, `{r} nrow(active)` sites added `{r} sum(active$new_nights)` survey nights and `{r} fmt_n(sum(active$new_anoles))` anoles. We now have `{r} s$n_nights` nights from `{r} fmt_date(s$first_night)` to `{r} fmt_date(s$last_night)`.
+- `{r} if (length(new_sites)) paste0("Welcome to the sites entering data for the first time: ", paste(new_sites, collapse = ", "), "!") else "No new sites have entered data since the last update."`
+- `{r} if (nrow(new_period)) sprintf("Of the %d usable nights surveyed after %s, %.0f%% found at least one anole (%.0f%% up to the last update).", nrow(new_period), fmt_date(ps$last_night), 100 * mean(new_period$present), ps$pct_nights_present) else "No new survey nights have been entered since the last update."`
+
+```{r}
+#| label: fig-nights-lat
+#| code-summary: "Draw survey nights by date and latitude"
+#| fig-cap: "**Survey nights by date and site latitude.** Open circles are nights with no anoles. The dashed line marks the data of the previous update."
+#| fig-width: 8.5
+#| fig-height: 4
+#| out-width: 100%
+fig_nights_by_latitude(d$nights) +
+  geom_vline(xintercept = ps$last_night + 0.5, linetype = "dashed", colour = slp[["text_muted"]])
+```
+
+## Patterns so far
+
+```{r}
+#| label: fit-models
+#| code-summary: "Fit the site-aware models (R/models.R)"
+season_tbl <- season_table(fit_season_models(nights))
+temperature <- fit_temperature_models(nights)
+temp_tbl <- temperature_table(temperature)
+perch <- fit_perch_models(anoles)
+perch_tbl <- perch_table(perch)
+pick <- \(tbl, pattern) filter(tbl, grepl(pattern, model))
+pres_wk <- pick(season_tbl, "^Presence ~ week")
+cnt_wk <- pick(season_tbl, "^Count ~ week")
+cnt_t <- pick(temp_tbl, "^Count.*site")
+pres_t <- pick(temp_tbl, "^Presence.*site")
+lat_h <- pick(perch_tbl, "^Height ~ latitude \\+")
+```
+
+**Through the season.** Comparing nights within each site, the odds of finding anoles change by a factor of `{r} sprintf("%.2f", pres_wk$effect)` per week (95% CI `{r} fmt_ci(pres_wk$effect_lo, pres_wk$effect_hi)`) and counts by `{r} sprintf("%.2f", cnt_wk$effect)` per week (`{r} fmt_ci(cnt_wk$effect_lo, cnt_wk$effect_hi)`): `{r} describe_effect(pres_wk, "decline", "increase")` in presence and `{r} describe_effect(cnt_wk, "decline", "increase")` in counts. EDIT: interpretation.
+
+```{r}
+#| label: fig-season
+#| code-summary: "Draw presence and counts through the season"
+#| fig-cap: "**Presence and counts through the season.** Left: percentage of survey nights with anoles per week (number of nights above each bar). Right: anoles counted per night, one line per site."
+#| fig-width: 8.5
+#| fig-height: 3.6
+#| out-width: 100%
+fig_season(nights)
+```
+
+```{r}
+#| label: tbl-region
+#| tbl-cap: "Survey nights before and after the previous update, at northern and southern sites: percentage of nights with anoles, mean anoles per night and mean end-of-survey temperature (GA-GSU excluded)."
+by_region |>
+  mutate(`Nights with anoles` = sprintf("%.0f%%", pct), .after = Nights) |>
+  select(-pct) |>
+  kable(digits = 1, align = "llrrrrr") |>
+  kable_styling(bootstrap_options = c("hover", "condensed"))
+```
+
+**Night temperature.** At the same site and latitude, each extra °C changes counts by `{r} sprintf("%+.0f%%", 100 * (cnt_t$effect - 1))` (`{r} sprintf("%+.0f%% to %+.0f%%", 100 * (cnt_t$effect_lo - 1), 100 * (cnt_t$effect_hi - 1))`) and the odds of finding anoles by a factor of `{r} sprintf("%.2f", pres_t$effect)` (`{r} fmt_ci(pres_t$effect_lo, pres_t$effect_hi)`). EDIT: interpretation.
+
+```{r}
+#| label: fig-temperature
+#| code-summary: "Draw presence and counts against night temperature"
+#| fig-cap: "**Presence and counts against air temperature at the end of the survey.** One point per night, coloured by latitude; lines are pooled fits."
+#| fig-width: 8.5
+#| fig-height: 3.6
+#| out-width: 100%
+fig_temperature(temperature)
+```
+
+**Perch height.** Anoles sleep `{r} sprintf("%.0f", abs(lat_h$effect))` cm `{r} ifelse(lat_h$effect < 0, "lower", "higher")` per degree further north (95% CI `{r} fmt_ci(lat_h$effect_lo, lat_h$effect_hi, digits = 0, null = 0, sep = " to ")` cm, site-aware model). EDIT: interpretation.
+
+## What we need from you
+
+- If you have surveyed but not entered your data, please add every night to `sleeping_lizard_survey_data.xlsx` in your site folder, **including nights with no lizards**.
+- `{r} if (length(quiet)) paste0("These sites have not entered a survey since before ", fmt_date(s$snapshot_date - 21), ": ", paste(quiet, collapse = ", "), ". Winter nights are the most important ones for the project, even (especially!) when no anoles are out.") else "Every site with data has entered a survey in the last three weeks. Thank you!"`
+- `{r} if (length(no_data)) paste0("We have no data yet from ", length(no_data), " registered sites (", paste(no_data, collapse = ", "), "). If you are surveying, we would love to include your data; if plans changed, just let us know.") else "Every registered site has entered data!"` `{r} if (sum(west$nights > 0) < nrow(west)) paste0("The western range is still our biggest gap: ", sum(west$nights == 0), " of the ", nrow(west), " sites in Texas and Arkansas have no data.") else ""`
+- `{r} if (length(no_temp)) paste0("Please record the air temperature at the end of each transect: we have no end temperature from ", paste(no_temp, collapse = ", "), ", so these nights cannot enter the temperature analyses.") else ""`
+- `{r} if (nrow(heights_aside)) paste0("A few perch heights look like typos (above 10 m) and are set aside until checked: ", paste0(heights_aside$site, " row ", heights_aside$row, " (", heights_aside$height_set_aside, " cm)", collapse = "; "), ". Could you check them against your datasheets?") else ""`
+- `{r} if (any(!d$nights$night_linkable)) "GA-GSU: could you add the date of each survey night to its lizard rows? At the moment all lizards share one date, so we cannot use them in the per-night analyses." else ""`
+
+```{r}
+#| label: fig-map
+#| code-summary: "Draw the site map"
+#| fig-cap: "**Sites and survey status.** Point size is the number of anoles recorded."
+#| fig-width: 8.5
+#| fig-height: 6.5
+#| out-width: 100%
+fig_site_map(d$sites)
+```
+
+EDIT: closing and thanks.
+
+Best,<br>
+The Sleepy Lizard Project team
+
+## Figure pack
+
+The figures of this update as PDFs, to download and share:
+
+```{r}
+#| echo: false
+#| output: asis
+pdfs <- list.files(pack_dir, pattern = "\\.pdf$")
+if (length(pdfs) == 0) stop("Build the figure pack first: Rscript scripts/make-update-pack.R ", params$snapshot, " ", format(update_date))
+cat(paste0("- [", pdfs, "](", format(update_date), "/figures/", pdfs, ")"), sep = "\n")
+```

@@ -1,0 +1,174 @@
+---
+title: "Update 1 · Five weeks of surveys"
+description: "21 sites, 85 survey nights and 757 sleeping anoles between October 4 and November 10. Warm nights have more anoles, and anoles sleep lower further north."
+date: 2026-11-12
+toc: true
+---
+
+```{r r-setup}
+#| code-summary: "R setup"
+source("R/setup.R")
+# This update always reads its own snapshot: the export of 11 November 2026
+d <- load_snapshot("data/snapshots/2026-11-11")
+s <- d$stats
+nights <- analysis_nights(d)
+anoles <- analysis_anoles(d)
+```
+
+::: {.hero}
+[Update 1 · 12 November 2026]{.hero-badge}
+
+[Five weeks of *sleepy lizards*]{.hero-title}
+
+[A first look at the surveys entered between `{r} fmt_date(s$first_night)` and `{r} fmt_date(s$last_night)`. This page reproduces the email sent to collaborators on 12 November, with every number recomputed from the data of that day.]{.hero-sub}
+
+::: {.meta-cards}
+::: {.meta-card}
+[Sites with data]{.label} [`{r} s$n_sites_data` of `{r} s$n_sites_registered`]{.value} [registered sites]{.sub}
+:::
+::: {.meta-card}
+[Survey nights]{.label} [`{r} s$n_nights`]{.value} [`{r} format(s$first_night, "%b %-d")` – `{r} format(s$last_night, "%b %-d")`]{.sub}
+:::
+::: {.meta-card}
+[Sleeping anoles]{.label} [`{r} fmt_n(s$n_anoles)`]{.value} [at `{r} s$n_sites_anoles` sites]{.sub}
+:::
+::: {.meta-card}
+[Nights with anoles]{.label} [`{r} round(s$pct_nights_present)`%]{.value} [of survey nights]{.sub}
+:::
+:::
+:::
+
+Dear Sleepy Lizard Project collaborators,
+
+Thank you all for all the work over the first five weeks of surveys! We are monitoring the data as they come in and we are already finding some very interesting results.
+
+## Where we are
+
+```{r}
+#| include: false
+south_pct <- with(d$sites, 100 * sum(anoles[state %in% c("FL", "AL")]) / sum(anoles))
+west <- d$sites |> filter(state %in% c("TX", "AR"))
+```
+
+- `{r} s$n_sites_data` of the `{r} s$n_sites_registered` registered sites have entered survey data. This adds up to `{r} s$n_nights` survey nights between `{r} fmt_date(s$first_night)` and `{r} fmt_date(s$last_night)`!
+- We have observed a combined `{r} fmt_n(s$n_anoles)` sleeping green anoles so far, and `{r} round(s$pct_nights_present)`% of survey nights found at least one anole.
+- As expected, southern sites account for many of the observations: Florida and Alabama sites recorded `{r} round(south_pct)`% of all anoles. A reliable absence is just as valuable to the project, so thank you to everyone up north in Tennessee and North Carolina for providing such important baselines (@fig-nights-lat).
+
+::: {.callout-warning collapse="true"}
+## Correction
+
+The email sent on 12 November said that southern sites in Florida and Alabama accounted for 54% of all observations. Recomputed from the same data, Florida and Alabama sites recorded `{r} round(south_pct)`% of anoles (`{r} sum(d$sites$anoles[d$sites$state %in% c("FL", "AL")])` of `{r} s$n_anoles`). The conclusion is unchanged.
+:::
+
+```{r}
+#| label: fig-nights-lat
+#| code-summary: "Draw survey nights by date and latitude"
+#| fig-cap: "**Survey nights by date and site latitude**, data through 10 November. Open circles are nights with no anoles."
+#| fig-width: 8.5
+#| fig-height: 4
+#| out-width: 100%
+fig_nights_by_latitude(d$nights)
+```
+
+## Early patterns
+
+These are the simple models used for the email (one model, every night independent). The analysis pages ([Through the season](../seasonal-patterns.qmd), [Temperature](../temperature.qmd), [Perch height](../perch-height.qmd)) now also fit site-aware models; see *Looking back* below.
+
+```{r}
+#| label: fit-models
+#| code-summary: "Fit the models used in this update"
+season <- fit_season_models(nights)
+temperature <- fit_temperature_models(nights)
+perch <- fit_perch_models(anoles)
+tbl <- bind_rows(season_table(season), temperature_table(temperature), perch_table(perch))
+nov <- \(name) filter(tbl, model == name)
+pres_day <- nov("Presence ~ day (Nov model)")
+cnt_temp <- nov("Count ~ temp, Poisson (Nov model)")
+cnt_temp_nb <- 100 * (exp(coef(temperature$count_nb)["end_temp"]) - 1)
+lat_h <- nov("Height ~ latitude (Nov model)")
+```
+
+**We are not observing a seasonal decline yet.** Neither the chance of finding at least one anole (presence) nor the number counted has clearly changed over the season (presence: odds ratio `{r} sprintf("%.2f", pres_day$effect)` per week, p `{r} fmt_p(pres_day$p)`). Presence may be starting to dip, so November and December surveys will be critical. Time to put on a coat to go find tropically derived lizards!
+
+```{r}
+#| label: fig-season
+#| code-summary: "Draw presence and counts through the season"
+#| fig-cap: "**Presence and counts through the season.** Left: percentage of survey nights with anoles per week (number of nights above each bar). Right: anoles counted per night, one line per site."
+#| fig-width: 8.5
+#| fig-height: 3.6
+#| out-width: 100%
+fig_season(nights)
+```
+
+**Warmer nights, more anoles!** As expected, temperature has strong effects on both presence and abundance. In plain numbers, counts go up by `{r} round(cnt_temp_nb)`–`{r} round(100 * (cnt_temp$effect - 1))`% for each degree Celsius (negative binomial and Poisson models). The warmest nights occurred at southern sites, though, so we cannot yet separate temperature from latitude; with more nights we will be able to.
+
+```{r}
+#| label: fig-temperature
+#| code-summary: "Draw presence and counts against night temperature"
+#| fig-cap: "**Presence and counts against air temperature at the end of the survey.** One point per night, coloured by latitude."
+#| fig-width: 8.5
+#| fig-height: 3.6
+#| out-width: 100%
+fig_temperature(temperature)
+```
+
+**Perch height decreases with latitude.** Anoles sleep `{r} sprintf("%.0f", abs(lat_h$effect))` cm lower for every degree further north. This is an exciting result: competition with other *Anolis* species at southern sites might push green anoles higher, while northern populations may be released from that competition.
+
+```{r}
+#| label: fig-perch
+#| code-summary: "Draw perch height against latitude and temperature"
+#| fig-cap: "**Perch height against site latitude and night temperature.** Points are individual anoles."
+#| fig-width: 8.5
+#| fig-height: 3.6
+#| out-width: 100%
+fig_perch_models(anoles, perch)
+```
+
+## What we need from you
+
+```{r}
+#| include: false
+no_data <- d$sites |> filter(nights == 0)
+```
+
+- If you have run surveys but not entered them yet, please add them to `sleeping_lizard_survey_data.xlsx` in your site folder, **even if you found no lizards**. Nights with zero anoles are just as useful to us!
+- Our big gap is the western range: `{r} sum(west$nights == 0)` of the `{r} nrow(west)` sites in Texas and Arkansas have not added any data yet. We know very little about what green anoles are doing at the western edge of their range, so any data you can provide are extremely useful (@fig-map).
+
+```{r}
+#| label: fig-map
+#| code-summary: "Draw the site map"
+#| fig-cap: "**Sites and survey status on 11 November.** Point size is the number of anoles recorded."
+#| fig-width: 8.5
+#| fig-height: 6.5
+#| out-width: 100%
+fig_site_map(d$sites)
+```
+
+Once again, thank you so much for your involvement and your hard work! As we approach winter it will be very interesting to see what everyone finds.
+
+Best,<br>
+The Sleepy Lizard Project team
+
+## Figure pack
+
+The figures of this update as PDFs, to download and share:
+
+```{r}
+#| echo: false
+#| output: asis
+pdfs <- list.files("updates/2026-11-12/figures", pattern = "\\.pdf$")
+cat(paste0("- [", pdfs, "](2026-11-12/figures/", pdfs, ")"), sep = "\n")
+```
+
+## Looking back
+
+::: {.callout-tip}
+## Looking back
+
+After this update we added site-aware models, which compare nights and anoles *within* sites and handle the extra variation in counts (see the analysis pages). Re-analysed this way, the data of this update give two different results:
+
+- **Temperature and presence.** Once latitude and site are taken into account, the effect of temperature on *presence* is no longer clear in these data; the effect on *counts* holds.
+- **Perch height and temperature.** The weak *positive* relationship in the simple model becomes *negative* within sites. The simple model mixed up differences between sites with the effect of a warmer night.
+
+For how these patterns look with more data, see the [next update](2026-12-17.qmd).
+:::

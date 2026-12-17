@@ -1,0 +1,15 @@
+---
+title: "Updates for collaborators"
+subtitle: "Progress reports sent to the Sleepy Lizard Project network"
+toc: false
+listing:
+  contents: "updates/*.qmd"
+  sort: "date desc"
+  type: default
+  fields: [date, title, description]
+  date-format: "D MMMM YYYY"
+  sort-ui: false
+  filter-ui: false
+---
+
+Every few weeks we send collaborators an update on what the surveys are showing. Each update is built from a frozen snapshot of the data at that moment (see [Data processing](data-processing.qmd)), so its numbers stay exactly as they were sent. Each one also comes with a pack of PDF figures to download and share with your team.

@@ -1,0 +1,271 @@
+---
+title: "Data processing, step by step"
+subtitle: "From the shared survey spreadsheets to the datasets behind every figure"
+---
+
+```{r r-setup}
+#| code-summary: "R setup"
+source("R/setup.R")
+d <- load_snapshot("data/current")
+log <- d$log
+rows <- d$rows
+```
+
+::: {.callout-note collapse="true"}
+## About this page
+
+This page explains exactly what happens to the survey data between the spreadsheets that each site fills in and the datasets used in the analyses. Each step shows **what** we do, **why**, the **code** that does it (shown open, read directly from the files that run it), and **what it changed** in the current data. If you think a step is wrong, or a site's data has been misread, please [let us know](mailto:sleepylizardproject@gmail.com).
+:::
+
+## Overview
+
+Each site records its nightly transects on the paper datasheet of the [survey protocol](https://iamtaylornotyou.github.io/Sleeping-Lizard-Project/#protocol), then types them into the site's copy of `sleeping_lizard_survey_data.xlsx` in the shared Google Drive. To analyse the data we download the whole Drive folder (an *export*) and run two scripts:
+
+```{mermaid}
+%%| fig-width: 6.5
+flowchart LR
+  A["Google Drive export<br/>one spreadsheet per site"] --> B["stage-drive-export.R<br/>copy the survey sheets"]
+  B --> C["raw_data/&lt;date&gt;/<br/>private, never published"]
+  C --> D["process-survey-data.R<br/>steps 1 to 7 below"]
+  D --> E["data/snapshots/&lt;date&gt;/<br/>de-identified, public"]
+  E --> F["Analysis pages<br/>and updates"]
+```
+
+The current data come from the export of **`{r} fmt_date(d$stats$snapshot_date)`**, with survey nights from `{r} fmt_date(d$stats$first_night)` to `{r} fmt_date(d$stats$last_night)`.
+
+Five rules guide the processing:
+
+1. **The raw spreadsheets are never edited.** Every correction is written in code, with the reason next to it, so it can be checked and undone.
+2. **Stop rather than guess.** When a value cannot be read (for example a date that does not exist), processing stops and names the site and Excel row, so a person checks the datasheet scan.
+3. **Every step is logged.** The script records how many rows each step received, how many it kept, and what it changed. Those numbers appear on this page.
+4. **No personal information is published.** The spreadsheets contain volunteers' names and initials, so they stay on the analysts' computers. Only de-identified data are in the repository and on this website (step 6).
+5. **Snapshots never change.** Each export becomes a dated snapshot in `data/snapshots/`. An update to collaborators always reads its own snapshot, so the numbers in an old update stay as they were sent.
+
+```{r}
+#| label: tbl-log
+#| tbl-cap: "Processing log of the current snapshot: rows going into and out of each step, and what the step changed."
+log |>
+  mutate(rows_in = ifelse(is.na(rows_in), "", fmt_n(rows_in)), rows_out = fmt_n(rows_out)) |>
+  rename(Step = step, `Rows in` = rows_in, `Rows out` = rows_out, `What happened` = what) |>
+  kable(align = "lrrl") |>
+  kable_styling(bootstrap_options = c("hover", "condensed"))
+```
+
+## Step 0 · Copy the survey sheets out of the export
+
+The Drive export also holds datasheet scans, photos and logger files. For the survey analyses we only need each site's survey spreadsheet. `scripts/stage-drive-export.R` copies those into `raw_data/<export date>/surveys/` (one file per site, named by its site code) and records the size and checksum of every file in a manifest. The manifest lets us prove later exactly which files a snapshot was built from. The two test folders of the Drive (GA-GGC and GA-GT) are skipped.
+
+```{r}
+#| file: scripts/stage-drive-export.R
+#| eval: false
+#| code-fold: true
+#| code-summary: "Show scripts/stage-drive-export.R"
+```
+
+## Step 1 · Read each spreadsheet exactly as typed
+
+**What.** Read every cell of every site's sheet, find the header row (the row that starts with `DATE`), and stack all sites into one table with the site code and the Excel row number of every row.
+
+**Why.** Reading each cell in its own type keeps real dates as dates and text as text. Keeping the Excel row number means any value can be traced back to its cell. Nothing is removed or changed yet.
+
+```{r}
+#| file: R/processing/01-read-survey-sheet.R
+#| eval: false
+#| code-fold: false
+```
+
+::: {.step-log}
+**In the current data:** `{r} log$what[1]`, giving `{r} fmt_n(log$rows_out[1])` rows.
+:::
+
+## Step 2 · Remove empty and example rows, then link lizards to their survey night
+
+**What.** Remove rows that are completely empty, and the worked example that ships in row 3 of the template (dated 25 September 2025, a year before the season). Then copy each night's survey information (date, times, temperatures, number of participants) down to the lizard rows below it.
+
+**Why.** The datasheet records the survey information once per night, on the first row. Every lizard needs its night's date and temperature for the analyses.
+
+```{r}
+#| file: R/processing/02-assign-surveys.R
+#| eval: false
+#| code-fold: false
+```
+
+::: {.step-log}
+**In the current data:** `{r} log$what[2]` (`{r} fmt_n(log$rows_in[2])` → `{r} fmt_n(log$rows_out[2])` rows); `{r} log$what[3]`.
+:::
+
+## Step 3 · Read the dates and fix known typos
+
+**What.** Convert the `DATE` column to calendar dates. Dates with a known typo are corrected using the table below. Any other date that cannot be read, or that falls outside the season, stops the processing.
+
+**Why.** Every analysis depends on when a survey happened. A wrong date would silently move a night to another week, so we only correct dates we have checked, and we write down why.
+
+```{r}
+#| file: R/processing/03-clean-dates.R
+#| eval: false
+#| code-fold: false
+```
+
+```{r}
+#| label: tbl-date-fixes
+#| tbl-cap: "Date corrections applied, and how many datasheet rows each one affects (a survey night's date is carried to all its lizards in step 2)."
+source("R/processing/03-clean-dates.R")
+DATE_FIXES |>
+  left_join(rows |> filter(date_was_fixed) |> count(site, name = "rows"), by = "site") |>
+  mutate(rows = coalesce(rows, 0L)) |>
+  rename(Site = site, `Typed as` = typed, `Corrected to` = corrected, Reason = reason, `Rows affected` = rows) |>
+  kable() |>
+  kable_styling(bootstrap_options = c("hover", "condensed"))
+```
+
+::: {.step-log}
+**In the current data:** `{r} log$what[4]`.
+:::
+
+## Step 4 · Turn measurements into numbers
+
+**What.** Convert temperatures and perch heights to numbers, and times to `HH:MM`. Set aside perch heights above 10 m. Perch heights typed with a unit are read as well: `102cm` as 102 cm, and `2.7m` as 270 cm.
+
+**Why.** The datasheet asks for heights in centimetres and temperatures in °C, but a free spreadsheet cell accepts anything. We convert only the unambiguous cases and count everything we could not read, so nothing disappears unnoticed.
+
+```{r}
+#| file: R/processing/04-clean-values.R
+#| eval: false
+#| code-fold: false
+```
+
+```{r}
+#| label: tbl-heights-aside
+#| tbl-cap: "Perch heights above 10 m, set aside until the site checks its datasheet. The anole still counts; only its height is not used."
+aside <- rows |> filter(!is.na(height_set_aside))
+if (nrow(aside) == 0) {
+  cat("No heights were set aside.")
+} else {
+  aside |>
+    transmute(Site = site, `Excel row` = row, Date = format(date, "%b %-d"), `Height typed (cm)` = height_set_aside) |>
+    kable() |>
+    kable_styling(bootstrap_options = c("hover", "condensed"), full_width = FALSE)
+}
+```
+
+::: {.step-log}
+**In the current data:** `{r} log$what[5]`.
+:::
+
+## Step 5 · Decide which rows are sleeping anoles
+
+**What.** Classify each row as an anole or not, using the `LIZARDS_YN` column, or the observation columns when `LIZARDS_YN` was left blank.
+
+**Why.** Sites use the column differently: some write "yes" on every lizard, some leave it blank, and the rows of a night with no lizards also leave it blank. The rule below separates these cases. Rows marked "no" (or "n") are dropped from the counts; at TN-belmont these were geckos.
+
+```{r}
+#| file: R/processing/05-classify-rows.R
+#| eval: false
+#| code-fold: false
+```
+
+```{r}
+#| label: tbl-classify
+#| tbl-cap: "How each datasheet row was classified, by rule."
+rows |>
+  count(anole_rule, is_anole) |>
+  arrange(desc(is_anole), desc(n)) |>
+  mutate(is_anole = ifelse(is_anole, "anole", "not an anole")) |>
+  rename(Rule = anole_rule, `Counted as` = is_anole, Rows = n) |>
+  kable() |>
+  kable_styling(bootstrap_options = c("hover", "condensed"), full_width = FALSE)
+```
+
+## Step 6 · Remove personal information and flag known problems
+
+**What.** Drop every column that names or could identify a person (participants, observer and data-entry initials, free-text notes, photo file names) and keep only the number of participants per survey. Flag the sites whose lizards cannot be linked to a survey night.
+
+**Why.** This repository and website are public. Volunteers did not agree to have their names published, so the published data contain none. Free-text notes are removed because they can mention people; useful information in them (such as life stage) can be added later as a coded column.
+
+```{r}
+#| file: R/processing/06-deidentify.R
+#| eval: false
+#| code-fold: false
+```
+
+::: {.callout-important}
+## GA-GSU: lizards that cannot be linked to a night
+
+At GA-GSU, the lizards of several nights were typed under a single survey row, so every lizard carries the same date. We keep these anoles in site totals and in the perch-height analyses, but leave GA-GSU out of every per-night analysis (presence, counts through the season, temperature). Once the dates are entered on each night's rows, the site is included automatically by removing it from `UNLINKABLE_SITES`.
+:::
+
+The published datasets contain these columns only:
+
+```{r}
+#| label: tbl-columns
+#| tbl-cap: "Columns of `survey_rows.rds`, the de-identified row-level dataset."
+tribble(
+  ~Column, ~Meaning,
+  "site", "Site code (state - institution)",
+  "row", "Excel row in the site's spreadsheet (for tracing back)",
+  "survey_block", "Survey block within the site (step 2)",
+  "date, date_was_fixed", "Survey date; TRUE if corrected in step 3",
+  "start_time, end_time", "Start and end of the transect (HH:MM)",
+  "start_temp, end_temp", "Air temperature (°C) at the start and end of the transect",
+  "n_participants", "Number of people on the survey",
+  "is_anole, anole_rule", "Whether the row is an anole, and the rule that decided it (step 5)",
+  "time", "Time the lizard was found (HH:MM)",
+  "perch_type, perch_width", "Perch type (leaf, branch, ...) and width as typed",
+  "height_cm, height_unit", "Perch height (cm); the unit typed with it, if any (\"cm\" or \"m\", converted)",
+  "height_set_aside", "A height above 10 m as typed, not used (likely typo); NA otherwise",
+  "air_temp, body_temp", "Air temperature at the perch and lizard body temperature (°C)",
+  "night_linkable", "FALSE for sites whose lizards cannot be linked to a night"
+) |>
+  kable() |>
+  kable_styling(bootstrap_options = c("hover", "condensed"))
+```
+
+## Step 7 · Summarise by night and by site
+
+**What.** Collapse the rows into one row per survey night (number of anoles, whether any were found, temperatures) and one row per registered site (nights, anoles, perch heights, survey status). Compute the headline numbers quoted in the updates.
+
+**Why.** Most questions are about nights (Were anoles found? How many?) or sites (Who has surveyed?). A night with zero anoles is kept: it tells us observers looked and found none, which is as informative as a sighting.
+
+```{r}
+#| file: R/processing/07-summarise.R
+#| eval: false
+#| code-fold: false
+```
+
+::: {.step-log}
+**In the current data:** `{r} log$what[8]`.
+:::
+
+## Running all steps
+
+`scripts/process-survey-data.R` runs the steps in order, writes the log and saves the datasets to `data/snapshots/<export date>/` and `data/current/`.
+
+```{r}
+#| file: scripts/process-survey-data.R
+#| eval: false
+#| code-fold: true
+#| code-summary: "Show scripts/process-survey-data.R"
+```
+
+## Checking the pipeline
+
+The 12 November update was computed with an earlier set of scripts (written in Python). Before using this pipeline, we ran it on the same export (11 November) and checked that it gives the same result. It matches on every survey night, on the classification and perch height of every one of the 789 datasheet rows, and on all the headline numbers:
+
+```{r}
+#| label: tbl-check
+#| tbl-cap: "Numbers in the 12 November update compared with this pipeline run on the same export."
+nov <- readRDS("data/snapshots/2026-11-11/stats.rds")
+tribble(
+  ~Measure, ~`12 Nov update`, ~`This pipeline`,
+  "Registered sites", "35", as.character(nov$n_sites_registered),
+  "Sites with data", "21", as.character(nov$n_sites_data),
+  "Survey nights", "85", as.character(nov$n_nights),
+  "Anoles", "757", as.character(nov$n_anoles),
+  "Nights with ≥ 1 anole", "73% (72.5%)", sprintf("%.1f%%", nov$pct_nights_present),
+  "Season covered", "Oct 4 – Nov 10", paste(format(nov$first_night, "%b %-d"), "–", format(nov$last_night, "%b %-d"))
+) |>
+  kable(align = "lrr") |>
+  kable_styling(bootstrap_options = c("hover", "condensed"), full_width = FALSE)
+```
+
+One difference in method: the earlier scripts corrected dates by searching and replacing the typo anywhere in the data. Here each correction is tied to its site and to the exact text typed (`DATE_FIXES` above), so a new typo can never be "fixed" by accident.

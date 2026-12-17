@@ -1,0 +1,92 @@
+---
+title: "Survey effort"
+subtitle: "Where and when collaborators have surveyed"
+---
+
+```{r r-setup}
+#| code-summary: "R setup"
+source("R/setup.R")
+d <- load_snapshot("data/current")
+s <- d$stats
+```
+
+::: {.callout-note collapse="true"}
+## About this page
+
+This page describes the survey effort behind every other analysis: which sites have entered data, how many nights they surveyed and how the nights are spread over the season and the range. It reads the current snapshot (`data/current/`), built from the export of `{r} fmt_date(s$snapshot_date)` as described in [Data processing](data-processing.qmd).
+:::
+
+## Overview
+
+Of the `{r} s$n_sites_registered` registered sites, `{r} s$n_sites_data` have entered at least one survey night, for a total of `{r} s$n_nights` nights between `{r} fmt_date(s$first_night)` and `{r} fmt_date(s$last_night)`. Sleeping anoles were found at `{r} s$n_sites_anoles` sites (`{r} fmt_n(s$n_anoles)` anoles in all).
+
+## Where
+
+@fig-map shows every registered site, coloured by its status: [anoles found]{.chip .found}, [surveyed but no anoles yet]{.chip .absent} or [no data entered yet]{.chip .nodata}. Points are approximate campus locations, not transect coordinates.
+
+```{r}
+#| label: fig-map
+#| code-summary: "Draw the site map"
+#| fig-cap: "**Sleepy Lizard Project sites and their survey status.** Point size is the number of anoles recorded. GA-KSU, FL-lynn and FL-cox are nudged so that sites sharing a location are visible."
+#| fig-width: 8.5
+#| fig-height: 6.5
+#| out-width: 100%
+fig_site_map(d$sites)
+```
+
+```{r}
+#| label: tbl-status
+#| tbl-cap: "Sites by survey status."
+d$sites |>
+  group_by(Status = status) |>
+  summarise(Sites = n(), `Site codes` = paste(sort(site), collapse = ", ")) |>
+  kable() |>
+  kable_styling(bootstrap_options = c("hover", "condensed"))
+```
+
+## How much
+
+@fig-effort compares the number of survey nights and the number of anoles recorded at each site with data. Counts differ by two orders of magnitude between sites, so totals are dominated by a few productive sites; the per-night analyses on the other pages take this into account.
+
+```{r}
+#| label: fig-effort
+#| code-summary: "Draw survey nights and anoles per site"
+#| fig-cap: "**Survey nights and anoles recorded per site**, sites ordered from south (bottom) to north (top)."
+#| fig-width: 8.5
+#| fig-height: 5
+#| out-width: 100%
+fig_effort(d$sites)
+```
+
+Effort per night also varies. The table below summarises the length of the transects (from start to end time) and the number of people on each survey, as recorded on the datasheets.
+
+```{r}
+#| label: tbl-effort
+#| tbl-cap: "Effort per survey night: median transect duration and number of participants (with range)."
+to_min <- function(x) as.numeric(substr(x, 1, 2)) * 60 + as.numeric(substr(x, 4, 5))
+d$nights |>
+  mutate(duration = to_min(end_time) - to_min(start_time)) |>
+  summarise(
+    `Survey nights` = n(),
+    `Duration (min)` = sprintf("%.0f (%.0f to %.0f), n = %d", median(duration, na.rm = TRUE),
+                               min(duration, na.rm = TRUE), max(duration, na.rm = TRUE), sum(!is.na(duration))),
+    `Participants` = sprintf("%.0f (%d to %d), n = %d", median(n_participants, na.rm = TRUE),
+                             min(n_participants, na.rm = TRUE), max(n_participants, na.rm = TRUE), sum(!is.na(n_participants)))
+  ) |>
+  kable(align = "rll") |>
+  kable_styling(bootstrap_options = c("hover", "condensed"), full_width = FALSE)
+```
+
+## When
+
+@fig-nights-lat places every survey night in time and latitude. It shows how evenly the season is covered along the range. Gaps in the figure are gaps in what we can say about timing: a site that stops surveying cannot tell us when its anoles stop sleeping in the trees.
+
+```{r}
+#| label: fig-nights-lat
+#| code-summary: "Draw survey nights by date and latitude"
+#| fig-cap: "**Survey nights by date and site latitude.** Filled circles are nights with anoles (colour = number counted); open orange circles are nights with no anoles. GA-GSU is not shown because its lizards cannot be linked to individual nights (see [Data processing](data-processing.qmd))."
+#| fig-width: 8.5
+#| fig-height: 4
+#| out-width: 100%
+fig_nights_by_latitude(d$nights)
+```

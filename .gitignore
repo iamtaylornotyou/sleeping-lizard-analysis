@@ -1,1 +1,26 @@
+# Quarto internals and the rendered site (rebuilt by GitHub Actions)
+/.quarto/
+/_site/
+**/*.quarto_ipynb
+*_cache/
+
+# Raw data stays on the analysts' computers. It holds participant names and
+# initials, so it must never be committed. Only the de-identified files that
+# scripts/process-survey-data.R writes to data/ go into the repository.
+/raw_data/
+*.xlsx
+*.xls
+participants/
+
+# Scratch work and personal notes
+/sandbox/
+/_notes/
+
+# OS / editor clutter
 .DS_Store
+.Rproj.user/
+.Rhistory
+.RData
+
+# NOTE: _freeze/ is deliberately NOT ignored. It stores the results of the
+# code so GitHub Actions can publish the site without R, packages or data.

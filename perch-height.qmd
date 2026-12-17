@@ -1,0 +1,82 @@
+---
+title: "Perch height"
+subtitle: "How high do green anoles sleep across the range?"
+---
+
+```{r r-setup}
+#| code-summary: "R setup"
+source("R/setup.R")
+d <- load_snapshot("data/current")
+anoles <- analysis_anoles(d)
+```
+
+::: {.callout-note collapse="true"}
+## About this page
+
+The perch height of every sleeping anole is measured in centimetres from the ground. Here we compare heights among sites and ask whether anoles sleep lower further north or on colder nights. All `{r} fmt_n(nrow(anoles))` anoles with a recorded height are used, including GA-GSU; only the temperature analysis leaves GA-GSU out, because its lizards cannot be linked to a night (see [Data processing](data-processing.qmd)).
+:::
+
+## Heights at each site
+
+```{r}
+#| label: fig-perch-sites
+#| code-summary: "Draw perch heights per site"
+#| fig-cap: "**Perch height of sleeping anoles at each site**, sites from south (bottom) to north (top). Small points are individual anoles; large points and lines are site means with 95% confidence intervals (no interval when only one anole was measured)."
+#| fig-width: 8.5
+#| fig-height: 5.5
+#| out-width: 100%
+fig_perch_sites(anoles)
+```
+
+Across all anoles, the mean perch height is `{r} sprintf("%.0f", mean(anoles$height_cm))` cm. The perches used most often are:
+
+```{r}
+#| label: tbl-perch-type
+#| tbl-cap: "Perch types as recorded on the datasheets (lower-cased), with the number of anoles and their mean height."
+anoles |>
+  mutate(perch_type = coalesce(perch_type, "(not recorded)")) |>
+  group_by(`Perch type` = perch_type) |>
+  summarise(Anoles = n(), `Mean height (cm)` = round(mean(height_cm))) |>
+  arrange(desc(Anoles)) |>
+  slice_head(n = 8) |>
+  kable() |>
+  kable_styling(bootstrap_options = c("hover", "condensed"), full_width = FALSE)
+```
+
+## Latitude and night temperature
+
+```{r}
+#| label: fit-models
+#| code-summary: "Fit the models"
+perch <- fit_perch_models(anoles)
+perch_tbl <- perch_table(perch)
+```
+
+```{r}
+#| label: fig-perch-models
+#| code-summary: "Draw perch height against latitude and temperature"
+#| fig-cap: "**Perch height against site latitude and night temperature.** Points are individual anoles. Lines and bands are the site-aware models (random intercept per site) with 95% confidence intervals."
+#| fig-width: 8.5
+#| fig-height: 3.6
+#| out-width: 100%
+fig_perch_models(anoles, perch)
+```
+
+```{r}
+#| label: tbl-perch
+#| tbl-cap: "Change in perch height (cm) per degree of latitude and per °C of night temperature, with 95% confidence intervals."
+show_effects(perch_tbl)
+```
+
+```{r}
+#| include: false
+lat <- perch_tbl |> filter(model == "Height ~ latitude + (1 | site)")
+lat_nov <- perch_tbl |> filter(model == "Height ~ latitude (Nov model)")
+tmp <- perch_tbl |> filter(model == "Height ~ temp + (1 | site)")
+tmp_nov <- perch_tbl |> filter(model == "Height ~ temp (Nov model)")
+```
+
+**Why the site-aware models matter here.** Anoles at the same site share a habitat: if a site's trees are tall, all its anoles sleep high. The November models treated each of the `{r} fmt_n(nrow(anoles))` anoles as independent evidence, but for latitude there are really only `{r} n_distinct(anoles$site)` independent sites. Giving each site its own baseline makes the uncertainty honest:
+
+- **Latitude:** perch height changes by `{r} sprintf("%.1f", lat$effect)` cm per degree north (95% CI `{r} fmt_ci(lat$effect_lo, lat$effect_hi, digits = 1, null = 0, sep = " to ")`), compared with `{r} sprintf("%.1f", lat_nov$effect)` cm (`{r} sprintf("%.1f to %.1f", lat_nov$effect_lo, lat_nov$effect_hi)`) in the November model. The site-aware model shows `{r} describe_effect(lat, "decrease", "increase")` in height towards the north.
+- **Night temperature:** within sites, each °C changes perch height by `{r} sprintf("%+.1f", tmp$effect)` cm (`{r} fmt_ci(tmp$effect_lo, tmp$effect_hi, digits = 1, null = 0, sep = " to ")`), while the November model gave `{r} sprintf("%+.1f", tmp_nov$effect)` cm. `{r} if (sign(tmp$effect) != sign(tmp_nov$effect)) "The sign flips: the November estimate mixed up differences between sites (warm southern sites with tall perches, such as FL-FAU) with the effect of a warmer night at the same site. We therefore do not interpret the November temperature result." else "Both models agree in direction."`

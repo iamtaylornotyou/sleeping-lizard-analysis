@@ -1,0 +1,32 @@
+# Publish the website to GitHub Pages on every push to main.
+#
+# The R code is NOT run here: Quarto reuses the results stored in _freeze/
+# (execute: freeze: auto in _quarto.yml). So render locally and commit
+# _freeze/ before pushing.
+
+name: Quarto Publish
+
+on:
+  workflow_dispatch:        # adds a "Run workflow" button in the Actions tab
+  push:
+    branches: main
+
+permissions:
+  contents: write           # lets the workflow push to the gh-pages branch
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Render and publish to gh-pages
+        uses: quarto-dev/quarto-actions/publish@v2
+        with:
+          target: gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

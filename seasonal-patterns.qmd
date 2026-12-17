@@ -1,0 +1,78 @@
+---
+title: "Through the season"
+subtitle: "Are sleeping anoles getting harder to find as nights cool?"
+---
+
+```{r r-setup}
+#| code-summary: "R setup"
+source("R/setup.R")
+d <- load_snapshot("data/current")
+nights <- analysis_nights(d)
+```
+
+::: {.callout-note collapse="true"}
+## About this page
+
+The central question of the project is *when* green anoles stop sleeping exposed on vegetation as temperatures drop. Here we look at the simplest version of it: do presence (finding at least one anole on a night) and counts (how many) decline over the season? The analyses use `{r} nrow(nights)` survey nights at `{r} n_distinct(nights$site)` sites; GA-GSU is excluded because its lizards cannot be linked to individual nights (see [Data processing](data-processing.qmd)).
+:::
+
+## The raw pattern
+
+@fig-season shows the data before any model: the share of survey nights with anoles, week by week, and the number counted on each night at each site.
+
+```{r}
+#| label: fig-season
+#| code-summary: "Draw presence and counts through the season"
+#| fig-cap: "**Presence and counts of sleeping anoles through the season.** Left: percentage of survey nights with at least one anole each week (weeks start on Sunday; the number of survey nights is shown above each bar). Right: anoles counted on each survey night, one line per site, coloured by latitude (square-root scale, so that small counts remain visible)."
+#| fig-width: 8.5
+#| fig-height: 3.6
+#| out-width: 100%
+fig_season(nights)
+```
+
+Week-to-week variation mostly reflects *which* sites surveyed that week. Northern sites, where anoles are scarce, pull a week down when they happen to survey. This is why the models below compare nights within each site.
+
+## Site by site
+
+@fig-site-ts shows each site with at least two survey nights, from north (top left) to south. Open orange circles are nights with no anoles.
+
+```{r}
+#| label: fig-site-ts
+#| code-summary: "Draw anoles per night for each site"
+#| fig-cap: "**Anoles counted per survey night at each site**, ordered from north to south. Note that each panel has its own vertical scale."
+#| fig-width: 8.5
+#| fig-height: 7
+#| out-width: 100%
+fig_site_timeseries(d$nights)
+```
+
+## Is there a seasonal trend?
+
+We fit two kinds of models (code in `R/models.R`):
+
+- **The November models**, reported in the [12 November update](updates/2026-11-12.qmd): a logistic regression of presence on date, and a Poisson regression of counts on date. They treat every night as independent.
+- **Site-aware models**, which compare nights *within* sites by giving each site its own baseline (a random intercept, `(1 | site)`). The count model uses a negative binomial distribution, because counts vary much more than a Poisson model allows.
+
+```{r}
+#| label: fit-models
+#| code-summary: "Fit the models"
+season <- fit_season_models(nights)
+season_tbl <- season_table(season)
+disp <- dispersion(season$count_poisson)
+```
+
+The Poisson count model has a Pearson dispersion of `{r} sprintf("%.1f", disp)` (a well-fitting model is close to 1), so its p-value is far too optimistic. The negative binomial model corrects this.
+
+```{r}
+#| label: tbl-season
+#| tbl-cap: "Change per week in the odds of finding anoles (odds ratio) and in the number counted (rate ratio), with 95% confidence intervals. A ratio of 1 means no change; below 1 means a decline."
+show_effects(season_tbl)
+```
+
+```{r}
+#| include: false
+pres <- season_tbl |> filter(model == "Presence ~ week + (1 | site)")
+cnt <- season_tbl |> filter(model == "Count ~ week + (1 | site), neg. binomial")
+```
+
+**What this means.** Within sites, the odds of finding anoles change by a factor of `{r} sprintf("%.2f", pres$effect)` per week (95% CI `{r} fmt_ci(pres$effect_lo, pres$effect_hi, sep = " to ")`, p `{r} fmt_p(pres$p)`), and counts by a factor of `{r} sprintf("%.2f", cnt$effect)` per week (`{r} fmt_ci(cnt$effect_lo, cnt$effect_hi, sep = " to ")`, p `{r} fmt_p(cnt$p)`). Up to `{r} fmt_date(max(nights$date))`, presence shows `{r} describe_effect(pres, "decline", "increase")` and counts show `{r} describe_effect(cnt, "decline", "increase")` through the season. The transition we are looking for should happen as nights get cold, so the late-autumn and winter surveys are the most informative.

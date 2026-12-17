@@ -1,0 +1,120 @@
+---
+pagetitle: "Sleepy Lizard Project · Range-wide analysis"
+toc: false
+code-tools: false
+---
+
+```{r r-setup}
+#| include: false
+source("R/setup.R")
+d <- load_snapshot("data/current")
+s <- d$stats
+latest <- tail(sort(list.files("updates", pattern = "^\\d{4}-\\d{2}-\\d{2}\\.qmd$")), 1)
+latest_date <- as.Date(sub("\\.qmd$", "", latest))
+```
+
+::: {.hero}
+[Range-wide analysis · data through `{r} format(s$last_night, "%B %-d")`]{.hero-badge}
+
+[When do green anoles stop sleeping *in the trees*?]{.hero-title}
+
+[This is the analysis companion of the [Sleepy Lizard Project](https://iamtaylornotyou.github.io/Sleeping-Lizard-Project/), a network of collaborators across the southeastern US who survey sleeping green anoles (*Anolis carolinensis*) at night. Here we share what the surveys are showing, and exactly how every number is produced.]{.hero-sub}
+
+::: {.meta-cards}
+::: {.meta-card}
+[Sites with data]{.label} [`{r} s$n_sites_data` of `{r} s$n_sites_registered`]{.value} [registered sites]{.sub}
+:::
+::: {.meta-card}
+[Survey nights]{.label} [`{r} s$n_nights`]{.value} [`{r} format(s$first_night, "%b %-d")` – `{r} format(s$last_night, "%b %-d")`]{.sub}
+:::
+::: {.meta-card}
+[Sleeping anoles]{.label} [`{r} fmt_n(s$n_anoles)`]{.value} [at `{r} s$n_sites_anoles` sites]{.sub}
+:::
+::: {.meta-card}
+[Nights with anoles]{.label} [`{r} round(s$pct_nights_present)`%]{.value} [of survey nights]{.sub}
+:::
+:::
+:::
+
+::: {.callout-tip}
+## Latest update · `{r} format(latest_date, "%-d %B %Y")`
+
+Read the [latest update for collaborators](updates/`{r} latest`), or browse [all updates](updates.qmd).
+:::
+
+## Overview
+
+:::: {.columns}
+::: {.column width="58%"}
+Green anoles sleep perched on leaves and branches, exposed to the night air. As temperatures drop in autumn they must at some point switch to sheltered refuges such as the leaf litter. *When* that switch happens, and how it varies across the species' range, tells us how a tropically derived lizard copes with cold.
+
+Collaborators at sites across the range walk the same nocturnal transects every one or two weeks, following a [shared protocol](https://iamtaylornotyou.github.io/Sleeping-Lizard-Project/#protocol). They record every sleeping anole, its perch, and the air temperature. This website follows those surveys through the season.
+:::
+::: {.column width="4%"}
+:::
+::: {.column width="38%"}
+![A green anole asleep on a leaf. Photo: Jon Suh.](images/sleepy_anole_jon_suh.jpg){.hero-photo}
+:::
+::::
+
+**How this website works.** Every analysis is written in R, and every page shows its code (click *Show code* above any figure). Numbers in the text are computed from the data when the page is built, never typed by hand, so text and figures always agree. The [Data processing](data-processing.qmd) page walks through each step from the shared spreadsheets to the datasets behind the figures.
+
+## Analyses
+
+::: {.vignette-cards}
+
+::: {.vignette-card}
+[01]{.vignette-step}
+[[Data processing](data-processing.qmd)]{.vignette-title}
+[How the survey spreadsheets become the datasets, step by step: reading, linking lizards to nights, fixing dates, de-identifying, summarising.]{.vignette-desc}
+:::
+
+::: {.vignette-card}
+[02]{.vignette-step}
+[[Survey effort](survey-effort.qmd)]{.vignette-title}
+[Which sites have surveyed, how often, and how the nights are spread across the season and the range.]{.vignette-desc}
+:::
+
+::: {.vignette-card}
+[03]{.vignette-step}
+[[Through the season](seasonal-patterns.qmd)]{.vignette-title}
+[Are sleeping anoles getting harder to find as the season goes on? Presence and counts, night by night and site by site.]{.vignette-desc}
+:::
+
+::: {.vignette-card}
+[04]{.vignette-step}
+[[Night temperature](temperature.qmd)]{.vignette-title}
+[Do warmer nights have more anoles on the vegetation, once latitude is accounted for?]{.vignette-desc}
+:::
+
+::: {.vignette-card}
+[05]{.vignette-step}
+[[Perch height](perch-height.qmd)]{.vignette-title}
+[How high anoles sleep at each site, and whether they sleep lower further north or on colder nights.]{.vignette-desc}
+:::
+
+::: {.vignette-card}
+[06]{.vignette-step}
+[[Updates](updates.qmd)]{.vignette-title}
+[The progress reports sent to collaborators, each with a downloadable pack of figures.]{.vignette-desc}
+:::
+
+:::
+
+## Datasets
+
+The analyses read de-identified datasets stored in the `data` folder of the [repository](https://github.com/iamtaylornotyou/sleeping-lizard-analysis):
+
+::: {.data-panel}
+
+- `data/current/` - the latest processed data, read by the analysis pages: `survey_rows.rds` (one row per datasheet row), `survey_nights.rds` (one row per site and night), `site_summary.rds` (one row per registered site), `stats.rds` (headline numbers) and `processing_log.rds` (what each processing step did).
+
+- `data/snapshots/<date>/` - the same files, frozen for each data export. Each update reads its own snapshot.
+
+- `data/site_coords.csv` - approximate campus coordinates of each registered site.
+
+:::
+
+The raw survey spreadsheets contain volunteers' names and initials, so they are not included in the repository. They are kept by the project coordinators, and the scripts in `scripts/` that process them expect them in a `raw_data` folder at the root of the repository.
+
+**Contact:** [sleepylizardproject@gmail.com](mailto:sleepylizardproject@gmail.com)

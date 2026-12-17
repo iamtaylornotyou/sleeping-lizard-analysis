@@ -1,0 +1,98 @@
+---
+title: "Night temperature"
+subtitle: "Do warmer nights have more sleeping anoles on the vegetation?"
+---
+
+```{r r-setup}
+#| code-summary: "R setup"
+source("R/setup.R")
+d <- load_snapshot("data/current")
+nights <- analysis_nights(d)
+```
+
+::: {.callout-note collapse="true"}
+## About this page
+
+If anoles leave exposed sleeping perches when it gets cold, we should find fewer of them on cold nights. Here we relate presence and counts to the air temperature recorded at the **end** of each transect, the coldest point of the survey. Nights without an end temperature on the datasheet are left out, as is GA-GSU (see [Data processing](data-processing.qmd)).
+:::
+
+## Which nights have a temperature
+
+```{r}
+#| label: missing-temp
+#| code-summary: "Count nights with and without an end temperature"
+temp_sites <- nights |>
+  group_by(site) |>
+  summarise(nights = n(), with_temp = sum(!is.na(end_temp)))
+no_temp <- filter(temp_sites, with_temp == 0)$site
+```
+
+Of `{r} nrow(nights)` usable survey nights, `{r} sum(!is.na(nights$end_temp))` have an end-of-survey temperature. `{r} if (length(no_temp)) paste0("No end temperature was recorded at ", paste(no_temp, collapse = ", "), ", so ", ifelse(length(no_temp) == 1, "this site is", "these sites are"), " not part of this analysis.") else "Every site recorded end temperatures."`
+
+## Temperature and latitude go together
+
+Warm nights mostly happen in the south, and southern sites also have more anoles for other reasons (larger populations, different habitats). A raw relationship between temperature and anoles therefore mixes the effect of a warm night with the effect of being a southern site. Across nights, the correlation between end temperature and site latitude is r = `{r} sprintf("%.2f", cor(nights$end_temp, nights$lat, use = "complete.obs"))`.
+
+To separate the two, the site-aware models include latitude and a random intercept for each site, so the temperature effect is estimated by comparing warmer and colder nights at the same site.
+
+## Results
+
+```{r}
+#| label: fit-models
+#| code-summary: "Fit the models"
+temperature <- fit_temperature_models(nights)
+temp_tbl <- temperature_table(temperature)
+```
+
+```{r}
+#| label: fig-temperature
+#| code-summary: "Draw presence and counts against night temperature"
+#| fig-cap: "**Presence and counts of sleeping anoles against air temperature at the end of the survey.** One point per survey night, coloured by site latitude. Lines and bands are simple pooled fits with 95% confidence intervals (logistic for presence, negative binomial for counts) that describe the overall pattern; site-aware estimates are in @tbl-temperature."
+#| fig-width: 8.5
+#| fig-height: 3.6
+#| out-width: 100%
+fig_temperature(temperature)
+```
+
+```{r}
+#| label: tbl-temperature
+#| tbl-cap: "Change per °C in the odds of finding anoles (odds ratio) and in the number counted (rate ratio), with 95% confidence intervals. The site-aware models also include latitude."
+show_effects(temp_tbl)
+```
+
+```{r}
+#| include: false
+pres <- temp_tbl |> filter(grepl("^Presence.*site", model))
+cnt <- temp_tbl |> filter(grepl("^Count.*site", model))
+```
+
+**What this means.** Comparing nights at the same site and accounting for latitude, each extra °C changes the odds of finding anoles by a factor of `{r} sprintf("%.2f", pres$effect)` (95% CI `{r} fmt_ci(pres$effect_lo, pres$effect_hi, sep = " to ")`) and the number counted by a factor of `{r} sprintf("%.2f", cnt$effect)` (`{r} fmt_ci(cnt$effect_lo, cnt$effect_hi, sep = " to ")`), that is `{r} sprintf("%+.0f%%", 100 * (cnt$effect - 1))` anoles per °C. So warmer nights show `{r} describe_effect(cnt, "drop", "rise")` in counts and `{r} describe_effect(pres, "drop", "rise")` in presence.
+
+## Model checks
+
+Two checks behind @tbl-temperature, shown here so they are not hidden:
+
+```{r}
+#| label: checks
+#| code-summary: "Overdispersion and optimizer checks"
+disp <- dispersion(temperature$count_poisson)
+
+# The site-aware count model can print a convergence warning. We refit it with
+# two other optimizers: if all give the same estimates, the warning is a false
+# alarm (common with small data sets).
+refit <- map(c("bobyqa", "Nelder_Mead"), \(opt) suppressWarnings(
+  lme4::glmer.nb(anoles ~ temp_c + lat_c + (1 | site), data = temperature$data,
+                 control = lme4::glmerControl(optimizer = opt))
+))
+optimizer_check <- tibble(
+  Optimizer = c("default", "bobyqa", "Nelder_Mead"),
+  `Temperature slope` = c(lme4::fixef(temperature$count_nb_site)["temp_c"],
+                          map_dbl(refit, \(m) lme4::fixef(m)["temp_c"]))
+)
+optimizer_check |>
+  kable(digits = 5) |>
+  kable_styling(bootstrap_options = "condensed", full_width = FALSE)
+```
+
+- **Overdispersion.** The Poisson count model (November) has a Pearson dispersion of `{r} sprintf("%.1f", disp)`; a well-fitting model is close to 1. Its confidence interval is far too narrow, which is why we use the negative binomial.
+- **Convergence.** The three optimizers give temperature slopes that differ by at most `{r} sprintf("%.1e", diff(range(optimizer_check[[2]])))`, so the estimate does not depend on the optimizer.

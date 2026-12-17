@@ -1,0 +1,51 @@
+/*-- scss:defaults --*/
+
+// =============================================================================
+// theme.scss: Bootstrap variables on top of the Bootswatch theme (cosmo).
+// Colours and fonts follow the Sleepy Lizard Project website
+// (https://iamtaylornotyou.github.io/Sleeping-Lizard-Project/): night navy,
+// canopy greens, sand and bark, Lora for headings and DM Sans for text.
+// Keep in sync with the :root variables in styles.css and `slp` in
+// R/plot-theme.R.
+// =============================================================================
+
+$body-bg:        #faf8f4;   // warm-white
+$body-color:     #1e1a16;   // text-primary
+$headings-color: #4a3728;   // bark
+$text-muted:     #6a5c50;
+
+$primary:   #4a7a4a;        // canopy-mid
+$secondary: #6a5c50;
+$success:   #4a7a4a;
+$info:      #2d3550;        // night-mid
+$warning:   #c47a2a;        // accent
+$danger:    #a8432a;
+
+$link-color:            #2d4a2d; // canopy
+$link-decoration:       none;
+$link-hover-decoration: underline;
+
+$font-family-sans-serif: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+$font-family-base:       $font-family-sans-serif;
+$headings-font-family:   "Lora", Georgia, serif;
+$font-family-monospace:  "JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+$font-size-root:       16px;
+$line-height-base:     1.7;
+$headings-font-weight: 600;
+$headings-line-height: 1.25;
+
+$border-color:  rgba(74, 55, 40, 0.12);  // divider
+$border-radius: 8px;
+
+$navbar-bg: #1a1f2e;  // night
+$navbar-fg: rgba(250, 248, 244, 0.6);
+$navbar-hl: #faf8f4;
+
+$code-color:    #7a5c48;   // bark-light
+$code-block-bg: #f5f0e8;   // sand
+
+$toc-color: #6a5c50;
+
+/*-- scss:rules --*/
+// Component rules live in styles.css.
