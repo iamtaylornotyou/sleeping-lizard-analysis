@@ -52,8 +52,8 @@ The survey spreadsheets contain volunteers' names and initials. They stay in `ra
    If it stops on a date, check the datasheet scan and add the correction to `DATE_FIXES` in `R/processing/03-clean-dates.R`.
 4. **Write the update**: copy `updates/_template.qmd` to `updates/<update date>.qmd`, set the date and `params`, and write the parts marked `EDIT`.
 5. **Figure pack**: `Rscript scripts/make-update-pack.R <download date> <update date>`
-6. **Render**. Analysis pages are frozen (`freeze: auto`) and do not notice new data, so re-render them explicitly:
-   `quarto render index.qmd data-processing.qmd survey-effort.qmd seasonal-patterns.qmd temperature.qmd perch-height.qmd updates/<update date>.qmd`
+6. **Render**. Analysis pages are frozen (`freeze: auto`) and do not notice new data, so re-render them explicitly, one file per `quarto render` call (given several files at once, Quarto 1.9 merges them into a single page):
+   `for f in index.qmd data-processing.qmd survey-effort.qmd seasonal-patterns.qmd temperature.qmd perch-height.qmd updates/<update date>.qmd; do quarto render "$f"; done`
    then `quarto render` for the rest, and check with `quarto preview`.
 7. **Publish**: commit everything, including `data/`, `updates/<update date>/figures/` and `_freeze/`, and push to `main`. The GitHub Action in `.github/workflows/publish.yml` republishes the site.
 

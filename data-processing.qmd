@@ -53,7 +53,7 @@ log |>
 
 ## Step 0 · Copy the survey sheets out of the export
 
-The Drive export also holds datasheet scans, photos and logger files. For the survey analyses we only need each site's survey spreadsheet. `scripts/stage-drive-export.R` copies those into `raw_data/<export date>/surveys/` (one file per site, named by its site code) and records the size and checksum of every file in a manifest. The manifest lets us prove later exactly which files a snapshot was built from. The two test folders of the Drive (GA-GGC and GA-GT) are skipped.
+The Drive export also holds datasheet scans, photos and logger files. For the survey analyses we only need each site's survey spreadsheet. `scripts/stage-drive-export.R` copies those into `raw_data/<export date>/surveys/` (one file per site, named by its site code) and records the size and checksum of every file in a manifest. The manifest lets us prove later exactly which files a snapshot was built from. The test folder of the Drive (GA-GGC) is skipped.
 
 ```{r}
 #| file: scripts/stage-drive-export.R
@@ -249,12 +249,18 @@ tribble(
 
 ## Checking the pipeline
 
-The 12 November update was computed with an earlier set of scripts (written in Python). Before using this pipeline, we ran it on the same export (11 November) and checked that it gives the same result. It matches on every survey night, on the classification and perch height of every one of the 789 datasheet rows, and on all the headline numbers:
+The 12 November update was computed with an earlier set of scripts (written in Python). Before using this pipeline, we ran it on the same export (11 November) and checked that it gives the same result. It matches on every survey night, on the classification and perch height of every one of the 789 datasheet rows, and on all the headline numbers (GA-GT, added to this snapshot later, is left out of the comparison):
 
 ```{r}
 #| label: tbl-check
-#| tbl-cap: "Numbers in the 12 November update compared with this pipeline run on the same export."
-nov <- readRDS("data/snapshots/2026-11-11/stats.rds")
+#| tbl-cap: "Numbers in the 12 November update compared with this pipeline run on the same export (without GA-GT, which was added to that snapshot later)."
+# GA-GT (Georgia Tech) was first treated as a test folder and left out of the
+# 12 November update; it was added to the 11 November snapshot afterwards (see
+# that update), so the check leaves it out to compare like with like
+source("R/processing/07-summarise.R") # compute_stats()
+snap <- "data/snapshots/2026-11-11"
+no_gt <- \(f) filter(readRDS(file.path(snap, f)), site != "GA-GT")
+nov <- compute_stats(no_gt("survey_rows.rds"), no_gt("survey_nights.rds"), no_gt("site_summary.rds"), as.Date("2026-11-11"))
 tribble(
   ~Measure, ~`12 Nov update`, ~`This pipeline`,
   "Registered sites", "35", as.character(nov$n_sites_registered),

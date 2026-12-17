@@ -19,8 +19,8 @@ if (length(args) != 2) stop("Usage: Rscript scripts/stage-drive-export.R <export
 export_dir <- args[1]
 export_date <- as.Date(args[2])
 
-# Folders in the Drive that are not survey sites
-TEST_FOLDERS <- c("GA-GGC", "GA-GT")
+# Folder in the Drive that is not a survey site
+TEST_FOLDERS <- c("GA-GGC")
 
 sheets <- Sys.glob(file.path(export_dir, "*", "sleeping_lizard_survey_data.xlsx"))
 sites <- basename(dirname(sheets))

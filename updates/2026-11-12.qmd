@@ -1,6 +1,6 @@
 ---
 title: "Update 1 · Five weeks of surveys"
-description: "21 sites, 85 survey nights and 757 sleeping anoles between October 4 and November 10. Warm nights have more anoles, and anoles sleep lower further north."
+description: "22 sites, 93 survey nights and 943 sleeping anoles between September 21 and November 10. Warm nights have more anoles, and anoles sleep lower further north."
 date: 2026-11-12
 toc: true
 ---
@@ -38,6 +38,12 @@ anoles <- analysis_anoles(d)
 :::
 :::
 
+::: {.callout-note}
+## Georgia Tech added after this update
+
+The email of 12 November left out Georgia Tech (GA-GT), whose Drive folder was at first treated as a test folder. This page now includes GA-GT's surveys up to 11 November, the day of the export (`{r} d$sites$nights[d$sites$site == "GA-GT"]` nights from `{r} fmt_date(d$sites$first_night[d$sites$site == "GA-GT"])`, `{r} d$sites$anoles[d$sites$site == "GA-GT"]` anoles), so its numbers and figures differ from the email. The [Data processing](../data-processing.qmd#checking-the-pipeline) page compares the email with the same data without GA-GT.
+:::
+
 Dear Sleepy Lizard Project collaborators,
 
 Thank you all for all the work over the first five weeks of surveys! We are monitoring the data as they come in and we are already finding some very interesting results.
@@ -47,6 +53,8 @@ Thank you all for all the work over the first five weeks of surveys! We are moni
 ```{r}
 #| include: false
 south_pct <- with(d$sites, 100 * sum(anoles[state %in% c("FL", "AL")]) / sum(anoles))
+# the same share in the data of the email, which did not include GA-GT
+south_pct_email <- with(filter(d$sites, site != "GA-GT"), 100 * sum(anoles[state %in% c("FL", "AL")]) / sum(anoles))
 west <- d$sites |> filter(state %in% c("TX", "AR"))
 ```
 
@@ -57,7 +65,7 @@ west <- d$sites |> filter(state %in% c("TX", "AR"))
 ::: {.callout-warning collapse="true"}
 ## Correction
 
-The email sent on 12 November said that southern sites in Florida and Alabama accounted for 54% of all observations. Recomputed from the same data, Florida and Alabama sites recorded `{r} round(south_pct)`% of anoles (`{r} sum(d$sites$anoles[d$sites$state %in% c("FL", "AL")])` of `{r} s$n_anoles`). The conclusion is unchanged.
+The email sent on 12 November said that southern sites in Florida and Alabama accounted for 54% of all observations. Recomputed from the same data, Florida and Alabama sites recorded `{r} round(south_pct_email)`% of anoles; with GA-GT added (see the note above), `{r} round(south_pct)`% (`{r} sum(d$sites$anoles[d$sites$state %in% c("FL", "AL")])` of `{r} s$n_anoles`). The conclusion is unchanged.
 :::
 
 ```{r}
@@ -89,6 +97,18 @@ lat_h <- nov("Height ~ latitude (Nov model)")
 ```
 
 **We are not observing a seasonal decline yet.** Neither the chance of finding at least one anole (presence) nor the number counted has clearly changed over the season (presence: odds ratio `{r} sprintf("%.2f", pres_day$effect)` per week, p `{r} fmt_p(pres_day$p)`). Presence may be starting to dip, so November and December surveys will be critical. Time to put on a coat to go find tropically derived lizards!
+
+```{r}
+#| include: false
+cnt_day <- nov("Count ~ day, Poisson (Nov model)")
+cnt_wk_site <- filter(tbl, grepl("^Count ~ week", model))
+```
+
+::: {.callout-note}
+## With GA-GT, counts decline in the simple model
+
+Without GA-GT, as in the email, counts did not change over the season. GA-GT started surveying two weeks before any other site, and its first nights had many anoles, so with GA-GT the simple model finds counts changing by a factor of `{r} sprintf("%.2f", cnt_day$effect)` per week (p `{r} fmt_p(cnt_day$p)`). Comparing nights within each site, the change is `{r} sprintf("%.2f", cnt_wk_site$effect)` per week (95% CI `{r} fmt_ci(cnt_wk_site$effect_lo, cnt_wk_site$effect_hi)`): `{r} describe_effect(cnt_wk_site, "decline", "increase")`.
+:::
 
 ```{r}
 #| label: fig-season

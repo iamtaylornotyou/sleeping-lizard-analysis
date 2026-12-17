@@ -1,6 +1,6 @@
 ---
 title: "Update 2 · Into the cold"
-description: "Ten weeks of surveys, from early October to mid December. Sleeping anoles are becoming harder to find at northern sites as nights cool, while southern sites hold steady."
+description: "Twelve weeks of surveys, from late September to mid December. Sleeping anoles are becoming harder to find at northern sites as nights cool, while southern sites hold steady."
 date: 2026-12-17
 params:
   snapshot: "2026-12-17"
